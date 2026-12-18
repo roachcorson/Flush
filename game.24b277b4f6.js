@@ -678,14 +678,17 @@ function ballC(bp,N){C3.ob=null;if(mem.lite||!C3.ok||!shot||!bp||map||(st=='down
 // near the hole the cup and pin are still painted on top of the picture, so when the ball is in front of them it is lifted back over
 function ballTop(hy,N){const b=C3.ob,[px,pz]=pinV(),c=P(px,gv(px,pz),pz);if(!c||c[3]>70||b.d>c[3]+.02)return;const h=Math.max(10,c[2]*3.6);if(Math.abs(b.sx-c[0])>b.r+c[2]*.2+3||b.sy<c[1]-h-b.r||b.sy>c[1]+b.r+4)return;
   const q=C3.c.width/W,R=b.r+.4,x0=Math.floor(b.sx-R-1),y0=Math.floor(b.sy-R-1),n=Math.ceil(2*R+3);X.save();X.beginPath();X.arc(b.sx,b.sy,R,0,7);X.clip();X.drawImage(C3.c,x0*q,y0*q,n*q,n*q,x0,y0,n,n);
-  if(N)hazeN(hy);else{const g=X.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#ffc27fb0');g.addColorStop(.07,'#ffcf7a58');g.addColorStop(.3,'#ffcf7a14');g.addColorStop(.6,'#ffcf7a00');g.addColorStop(1,'#0f2e2a40');X.fillStyle=g;X.fillRect(x0,y0,n,n)}X.restore()}
+  if(N)hazeN(hy);else if(!C3.bd){const g=X.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#ffc27fb0');g.addColorStop(.07,'#ffcf7a58');g.addColorStop(.3,'#ffcf7a14');g.addColorStop(.6,'#ffcf7a00');g.addColorStop(1,'#0f2e2a40');X.fillStyle=g;X.fillRect(x0,y0,n,n)}X.restore()}
 // ---------- TV coverage on the course (full graphics): the tee camera holds still while the ball climbs, then the picture cuts
 // to a tower camera by the landing area. The ball drops into frame, lands and runs out, with a slow pan like a camera operator's.
 // lowest the tower can stand and still see a spot on the ground over the land in between
 function tvY(b,x,z){const gb=gv(b[0],b[2]);let y=gv(x,z)+3.2-CH;for(let i=1;i<12;i++){const t=i/12,g=gv(x+(b[0]-x)*t,z+(b[2]-z)*t);y=Math.max(y,(g+1.2-gb*t)/(1-t)-CH)}return y}
 function tvPlan(s){const n=s.pts.length,li=Math.min(n-1,Math.floor(s.land*120)),l=s.pts[li],e=s.pts[n-1];if(!(s.land>1.3)||Math.hypot(l[0],l[2])<45)return null;
   let x,z,h,g,d;if(s.ap){({x,z,h,g}=s.ap);d=Math.max(l[2],e[2])-z}else{const half=W/2/(H*.95),a=Math.min(l[0],e[0]),b=Math.max(l[0],e[0]);d=clamp(Math.max(36,Math.abs(e[2]-l[2])+24,(b-a)/2/half*1.25+14),36,80);x=(a+b)/2;z=Math.max(l[2],e[2])-d;h=.125*d;g=Math.max(gv(l[0],l[2]),gv(e[0],e[2]))}
-  if(z<12)return null;let y=0;const zf=Math.max(l[2],e[2]),ge=gv(e[0],e[2]);
+  if(z<12)return null;
+  // slide the tower sideways if trees would stand between it and the landing area
+  {const half=W/2/(H*.95),sc=cx=>{let v=Math.abs(cx-x)*.012;for(const t of HT){const dz=t.z-z;if(dz<3||dz>d+6)continue;const u=(t.x-cx)/dz;if(Math.abs(u)>half*1.15)continue;const k=t.h/dz;v+=k*k*(1-.4*Math.abs(u)/half)}return v};let bx=x,bs=sc(x);for(const o of[-6,6,-12,12,-18,18,-26,26]){const v=sc(x+o);if(v<bs-.02){bs=v;bx=x+o}}x=bx}
+  let y=0;const zf=Math.max(l[2],e[2]),ge=gv(e[0],e[2]);
   // the tower has to clear the land in front of it; once its height is known, stand it back far enough that the ball comes to rest mid-picture, clear of the shot card
   for(let k=0;k<4;k++){y=Math.max(g+Math.max(h,.147*d)-CH,tvY(l,x,z),tvY(e,x,z));const z2=Math.max(12,zf-Math.max(d,(CH+y-ge)/.235));if(Math.abs(z2-z)<.5)break;z=z2}d=zf-z;
   // cut just before the ball comes into the tower camera's picture
@@ -920,6 +923,8 @@ function initC(){if(C3.c)return;const c=C3.c=mk(4,4),g=c.getContext('webgl2',{al
   try{const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,'#version 300 es\n'+(mem.lite?'#define LITE\n':'')+s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},prog=(a,b,at,un)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,a));g.attachShader(p,sh(g.FRAGMENT_SHADER,b));at.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const U={};for(const n of un.split(' '))U[n]=g.getUniformLocation(p,n);return{p,U}};
     C3.land=prog(`in vec3 p;out vec2 w;out float ht;out vec2 vq;${GLN}${GLV}
 void main(){w=p.xz;ht=p.y;if(m.w>0.){vq=vec2(0.,200.);gl_Position=vec4((p.x-m.x)*m.z*2./v.x,1.-2.*(v.z-(p.z-m.y)*m.z)/v.y,-p.y*.005,1.);return;}gl_Position=put(p.xz,p.y,vec2(0.));}`,`precision highp float;in vec2 w;in float ht;in vec2 vq;uniform sampler2D S,F,M,N,Q;uniform float map,sun;uniform vec4 fr,box,far,sh,cp,ps,cam;uniform vec2 sw,pnw;out vec4 o;
+uniform vec2 bnd;
+vec3 band(vec3 c,float al,float d){if(bnd.x<1.)return c;float t=((bnd.x-gl_FragCoord.y)/bnd.x-.36)/.64;if(t<0.)return c;float ha=t<.07?mix(.69,.345,t/.07):t<.3?mix(.345,.078,(t-.07)/.23):t<.6?mix(.078,0.,(t-.3)/.3):0.;c=mix(c,vec3(1.,.80,.49)*al,ha*smoothstep(60.,170.,d));if(t>.6){float k=(t-.6)/.4;c=mix(c,mix(vec3(1.,.81,.48),vec3(.06,.18,.165),k)*al,k*.25);}return c;}
 float e(float x){float f=max(fwidth(x)*.8,.012);return smoothstep(-f,f,x);}
 float stripe(float p){return mix(.5,smoothstep(-.5,.5,sin(p)),1.-smoothstep(.7,2.2,fwidth(p)));}
 #ifdef LITE
@@ -937,7 +942,7 @@ float sl=length(gr),rk=smoothstep(.62,1.05,sl+A.r*.3)*(1.-sd)*(1.-on);rk=max(rk,
 float kk=mix(1.15,3.4,on*(1.-sd));vec3 nr=normalize(vec3(-gr.x*kk,1.,-gr.y*kk)),L=normalize(vec3(.66,.60,.45));float l=clamp(dot(nr,L)/L.y,.36,1.46);l=mix(l,max(l,.66),sd);l=mix(l,mix(clamp(l*.75+.38,.70,1.4),.86,ou),rk);c*=mix(vec3(.80,.90,1.06),vec3(1.06,1.02,.92),smoothstep(.6,1.3,l))*mix(1.,l,.92);c*=mix(vec3(1.),vec3(.50,.58,.66),k4.r*.85);
 if(map>.5){float hh=ht/2.,f=abs(fract(hh-.5)-.5)/max(fwidth(hh),1e-4);c=mix(c,vec3(.07,.20,.14),(1.-smoothstep(.4,1.2,f))*(1.-on)*(1.-sd)*(1.-rk)*step(.5,sea)*.22);}
 float wt=(1.-e(sea))*(1.-smoothstep(.25,.8,ht));if(wt>.0){vec4 W1=texture(N,vw*vec2(.0105,.041))-.5;vec3 a=mix(vec3(.085,.290,.335),vec3(.270,.440,.450),smoothstep(60.,700.,dd));a=mix(a,vec3(.185,.470,.455),smoothstep(-17.,-1.,sea+W1.g*9.));a*=1.+W1.r*.55;a=mix(a,vec3(.960,.780,.580),map>.5?0.:smoothstep(150.,1700.,dd)*.80);if(map<.5){float an=vq.x/max(dd,1.)-sun;a+=vec3(1.,.78,.46)*exp(-an*an*34.)*(.16+smoothstep(.12,.42,W1.b+W1.a*.5)*.8)*smoothstep(14.,160.,dd);}a=mix(a,vec3(.965,.950,.900),smoothstep(-2.6,-.1,sea+W1.a*2.4)*.75);c=mix(c,a,wt);}
-if(map<.5)c=mix(c,vec3(.930,.745,.570),(1.-exp(-pow(max(dd-120.,0.)/900.,1.25)))*.75);o=vec4(clamp(c,0.,1.),1.);}
+if(map<.5)c=mix(c,vec3(.930,.745,.570),(1.-exp(-pow(max(dd-120.,0.)/900.,1.25)))*.75);c=band(c,1.,dd);o=vec4(clamp(c,0.,1.),1.);}
 #else
 void main(){vec2 uv=(w-box.xy)/box.zw;vec4 s=texture(S,uv),t=texture(F,uv),k4=texture(M,uv);float ou=0.;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){s=vec4(20.,9.,0.,20.);t=vec4(20.,texture(Q,(w-far.xy)/far.zw).r,0.,0.);ou=1.;k4=vec4(0.,1.,0.,0.);vec3 a=dFdx(vec3(w.x,ht,w.y)),b=dFdy(vec3(w.x,ht,w.y)),c0=cross(a,b);c0/=max(abs(c0.y),1e-6)*sign(c0.y);t.ba=clamp(-c0.xz,-4.,4.);}
 vec2 gr=t.ba;float fc=t.r,sea=t.g,dd=vq.y;vec2 q=w-fr.xy,vw=map>.5?w:vec2(q.x*fr.z-q.y*fr.w,q.x*fr.w+q.y*fr.z);
@@ -988,10 +993,12 @@ hc=mix(hc,vec3(.060,.110,.090),cp.w-1.);c=mix(hc,c,smoothstep(-.55,.55,dp));}}}
 // the ball's shadow lies on the land itself, so it bends over slopes and hides behind ridges with the ground it falls on
 if(sw.x>0.){vec2 q=(vq-sh.xy)*sh.zw;float kq=dot(q,q);if(kq<1.)c=mix(c,vec3(.070,.190,.160),sw.x*(1.-smoothstep(sw.y,1.,kq)));}
 if(map<.5)c=mix(c,vec3(.930,.745,.570),(1.-exp(-pow(max(dd-120.,0.)/900.,1.25)))*.75);
-o=vec4(clamp(c,0.,1.),1.);}
-#endif`,['p'],'fr cam m v S F M N Q map sun box far sh sw cp ps pnw');
+c=band(c,1.,dd);o=vec4(clamp(c,0.,1.),1.);}
+#endif`,['p'],'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd');
     C3.tree=prog(`in vec2 c;in vec4 a;in vec2 b;uniform vec4 R[10];uniform float nr;out vec2 uv;out vec2 vq;out float fd;out float hz;${GLN}${GLV}
-void main(){vec4 r=R[int(b.x)];float h=a.w;gl_Position=put(a.xz,a.y,vec2(c.x*h*b.y,(c.y-.012)*h));uv=vec2(r.x+(c.x+.5)*r.z,r.y+(1.-c.y)*r.w);fd=clamp((vq.y-nr)/(nr*.6),0.,1.);hz=m.w>0.?-1.:gl_Position.y/gl_Position.w-.28;}`,`precision mediump float;in vec2 uv;in vec2 vq;in float fd;in float hz;uniform sampler2D T;out vec4 o;void main(){vec4 t=texture(T,uv);float h=(1.-exp(-pow(max(vq.y-60.,0.)/520.,1.15)))*.62;t.rgb=mix(t.rgb,vec3(.900,.690,.500)*t.a,h);if(hz>0.)t.rgb=mix(t.rgb,vec3(1.,.76,.50)*t.a,.69*exp(-hz*11.)*smoothstep(60.,170.,vq.y));o=t*fd;if(o.a<.02)discard;}`,['c','a','b'],'fr cam m v R nr T');
+void main(){vec4 r=R[int(b.x)];float h=a.w;gl_Position=put(a.xz,a.y,vec2(c.x*h*b.y,(c.y-.012)*h));uv=vec2(r.x+(c.x+.5)*r.z,r.y+(1.-c.y)*r.w);fd=clamp((vq.y-nr)/(nr*.6),0.,1.);hz=m.w>0.?-1.:gl_Position.y/gl_Position.w-.28;}`,`precision mediump float;in vec2 uv;in vec2 vq;in float fd;in float hz;uniform sampler2D T;out vec4 o;uniform vec2 bnd;
+vec3 band(vec3 c,float al,float d){if(bnd.x<1.)return c;float t=((bnd.x-gl_FragCoord.y)/bnd.x-.36)/.64;if(t<0.)return c;float ha=t<.07?mix(.69,.345,t/.07):t<.3?mix(.345,.078,(t-.07)/.23):t<.6?mix(.078,0.,(t-.3)/.3):0.;c=mix(c,vec3(1.,.80,.49)*al,ha*smoothstep(60.,170.,d));if(t>.6){float k=(t-.6)/.4;c=mix(c,mix(vec3(1.,.81,.48),vec3(.06,.18,.165),k)*al,k*.25);}return c;}
+void main(){vec4 t=texture(T,uv);float h=(1.-exp(-pow(max(vq.y-60.,0.)/520.,1.15)))*.62;t.rgb=mix(t.rgb,vec3(.900,.690,.500)*t.a,h);if(hz>0.)t.rgb=mix(t.rgb,vec3(1.,.76,.50)*t.a,.69*exp(-hz*11.)*smoothstep(60.,170.,vq.y));if(hz>-.5)t.rgb=band(t.rgb,t.a,vq.y);o=t*fd;if(o.a<.02)discard;}`,['c','a','b'],'fr cam m v R nr T bnd');
     // the ball: a lit sphere drawn in the scene and depth-tested against the land, so dunes and ridges hide it
     C3.ball=prog(`in vec2 c;uniform vec4 b,e;out vec2 uv;${GLN}
 void main(){float d=b.z-cam.y,r=b.w,pd=(r+1.)/r;vec2 q=vec2((b.x-cam.x)*1.9*v.y/v.x,.28*d-1.9*(cam.z-b.y))/d;q.y+=r*.85*2./v.y;vec2 k=vec2(c.x*2.,c.y*2.-1.);uv=k*pd;q+=k*(r+1.)*2./v.xy;gl_Position=vec4(q,1.0004-1.6003/max(d-e.x,.82),1.);}`,
@@ -1018,17 +1025,17 @@ o=vec4(clamp(col,0.,1.)*a,a);}`,['c'],'fr cam m v b e hz');
 function sortC(){const g=C3.g,L=K.tr.filter(t=>!mem.lite||t.s!=6).map(t=>[t,toV(t.x,t.z)[1]]).sort((a,b)=>b[1]-a[1]),D_=new Float32Array(L.length*6);L.forEach(([t],i)=>D_.set([t.x,t.y-(t.f?0:.12),t.z,t.h,t.s,SPR[t.s][4]*((t.x*7|0)&1&&t.s<7?-1:1)],i*6));g.bindBuffer(g.ARRAY_BUFFER,C3.bt);g.bufferData(g.ARRAY_BUFFER,D_,g.DYNAMIC_DRAW);C3.nt=L.length;C3.key='';
   // spots of open water in view, for the sun to sparkle on
   C3.sp=[];if(!mem.lite)for(let i=0,n=0;i<260&&n<70;i++){const z=30+rnd(i+.5)**1.6*520,x=(rnd(i+71.3)-.36)*(z+50)*.9*W/H*1.3,w=toW(x,z);if(seaS(w[0],w[1])<-2.5&&stoneAt(w[0],w[1])[0]<0){C3.sp.push([x,-hole.y0,z]);n++}}}
-function drawC(){if(!C3.ok){initC();if(!C3.ok)return;loadC();sortC()}const M=map&&mapViewC(),g=C3.g,ky=[W,H,D,M?1:0,M?[M.s.toFixed(3),M.x.toFixed(2),M.y.toFixed(1)]:0,cam.x.toFixed(2),cam.z.toFixed(2),(CH+CY).toFixed(2),fr.x,fr.z,fr.s,hole.y0,!M&&C3.ob?C3.ob.k:0].join(),B=!M&&C3.ob;
+function drawC(){C3.bd=0;if(!C3.ok){initC();if(!C3.ok)return;loadC();sortC()}const M=map&&mapViewC(),g=C3.g,ky=[W,H,D,M?1:0,M?[M.s.toFixed(3),M.x.toFixed(2),M.y.toFixed(1)]:0,cam.x.toFixed(2),cam.z.toFixed(2),(CH+CY).toFixed(2),fr.x,fr.z,fr.s,hole.y0,!M&&C3.ob?C3.ob.k:0].join(),B=!M&&C3.ob;
   const mv=ky!=C3.key&&!M;if(ky!=C3.key||C3.soft){const q=mem.lite?mv&&C3.key?mem.lq||.7:1:mv&&C3.key?Math.min(D,Math.max(1,D*.7)):D,w=Math.round(W*q),h=Math.round(H*q);C3.soft=mv&&q<D;if(C3.c.width!=w||C3.c.height!=h){C3.c.width=w;C3.c.height=h}C3.key=ky;g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     const set=U=>{g.uniform4f(U.fr,fr.x,fr.z,fr.c,fr.s);g.uniform4f(U.cam,cam.x,cam.z,CH+CY,hole.y0||0);if(M){g.uniform4f(U.m,M.x,M.z,M.s,1);g.uniform3f(U.v,W,H,M.y)}else{g.uniform4f(U.m,0,0,0,0);g.uniform3f(U.v,W,H,0)}};
-    let{p,U}=C3.land;g.useProgram(p);set(U);['S','F','M','N','Q'].forEach((n,i)=>g.uniform1i(U[n],i));for(const[n,u]of[['S',0],['F',1],['M',2],['Q',4]]){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,C3.T[n])}g.uniform1f(U.map,M?1:0);g.uniform1f(U.sun,(W*.74-W/2-clamp(cam.x*1.4,-120,120))/(H*.95));g.uniform4f(U.box,...C3.bx);g.uniform4f(U.far,K.Q.x0-4,K.Q.z0-4,K.Q.nx*8,K.Q.nz*8);if(B&&B.sA>0){g.uniform4f(U.sh,B.x-cam.x,B.z-cam.z,1/B.srx,1/B.srz);g.uniform2f(U.sw,B.sA,B.sS)}else g.uniform2f(U.sw,0,0);
+    let{p,U}=C3.land;g.useProgram(p);set(U);['S','F','M','N','Q'].forEach((n,i)=>g.uniform1i(U[n],i));for(const[n,u]of[['S',0],['F',1],['M',2],['Q',4]]){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,C3.T[n])}g.uniform1f(U.map,M?1:0);g.uniform2f(U.bnd,h,0);g.uniform1f(U.sun,(W*.74-W/2-clamp(cam.x*1.4,-120,120))/(H*.95));g.uniform4f(U.box,...C3.bx);g.uniform4f(U.far,K.Q.x0-4,K.Q.z0-4,K.Q.nx*8,K.Q.nz*8);if(B&&B.sA>0){g.uniform4f(U.sh,B.x-cam.x,B.z-cam.z,1/B.srx,1/B.srz);g.uniform2f(U.sw,B.sA,B.sS)}else g.uniform2f(U.sw,0,0);
     // the cup and the flagstick's shadow are part of the land in full graphics
     {C3.cupOn=C3.psOn=0;g.uniform4f(U.cp,0,0,1,0);g.uniform2f(U.pnw,1,0);if(!M&&!mem.lite&&hole&&hole.pin){const v=pinV(),pp=P(v[0],gv(v[0],v[1]),v[1]);if(pp){if(pp[3]<=70){const cr=Math.max(.118,2.5/pp[2]),ryp=cr*pp[2]*Math.max(.05,(CH+CY-gv(v[0],v[1]))/pp[3]);g.uniform4f(U.cp,v[0]-cam.x,v[1]-cam.z,1/cr,1+clamp((3.2-ryp)/2,0,1));C3.cupOn=1}
       const ph=Math.max(34,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*pp[2]);if(pp[3]>=2.5&&ph<=H&&!cap){const L=1.25*ph/pp[2],dx=-.826*L,dz=-.563*L;g.uniform4f(U.ps,v[0]-cam.x,v[1]-cam.z,dx*fr.c-dz*fr.s,dx*fr.s+dz*fr.c);g.uniform2f(U.pnw,Math.max(1.6,ph*.022)/2/pp[2],.40);C3.psOn=1}}}}
     g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(C3.vl);g.drawElements(g.TRIANGLES,C3.n,g.UNSIGNED_INT,0);
-    if(!M&&C3.nt){({p,U}=C3.tree);g.useProgram(p);set(U);g.uniform1i(U.T,5);g.uniform1f(U.nr,CB*(CB<30?.5:.42));g.uniform4fv(U.R,SPR.flatMap(r=>r.slice(0,4)).concat(Array(40).fill(0)).slice(0,40));g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,C3.nt);g.depthMask(true)}
-    if(B){({p,U}=C3.ball);g.useProgram(p);set(U);g.uniform4f(U.b,B.x,B.y,B.z,B.r);g.uniform4f(U.e,B.bias,B.rot,B.n,h/H);g.uniform4f(U.hz,0,0,0,B.lo);g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.depthMask(true)}g.bindVertexArray(null)}
-  X.drawImage(C3.c,0,0,W,H)}
+    if(!M&&C3.nt){({p,U}=C3.tree);g.useProgram(p);set(U);g.uniform1i(U.T,5);g.uniform1f(U.nr,CB*(CB<30?.5:.42));g.uniform2f(U.bnd,h,0);g.uniform4fv(U.R,SPR.flatMap(r=>r.slice(0,4)).concat(Array(40).fill(0)).slice(0,40));g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,C3.nt);g.depthMask(true)}
+    if(B){({p,U}=C3.ball);g.useProgram(p);set(U);g.uniform4f(U.b,B.x,B.y,B.z,B.r);g.uniform4f(U.e,B.bias,B.rot,1,h/H);g.uniform4f(U.hz,0,0,0,B.lo);g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.depthMask(true)}g.bindVertexArray(null)}
+  X.drawImage(C3.c,0,0,W,H);C3.bd=1}
 // does the land hide this spot? returns the screen height it peeks over
 function ridgeAt(x,z){const d=z-cam.z;let y=1e9;for(let i=1;i<40;i++){const t=i/40,b=d*t;if(b<CB*.4)continue;const q=P(cam.x+(x-cam.x)*t,gv(cam.x+(x-cam.x)*t,cam.z+b),cam.z+b);if(q&&q[1]<y)y=q[1]}return y}
 // --- playing the course
@@ -1823,13 +1830,14 @@ function draw(now){
   let gx=0,gz=-CB;if(shot&&!calm){if(CB<40){gx=bp[0]*.75;gz=-CB+Math.max(0,bp[2])*(shot.putt?.6:.8);gz=Math.min(gz,bp[2]-(bp[1]-CY-CH)*3.9)}else if(st=='down'||ft>.8){gx=bp[0]*.9;gz=Math.min(Math.max(-CB,bp[2]-(hole?52:66)),bp[2]-(bp[1]-CY-14)*3.9)}}
   let gy=null;const TV=shot&&bp&&tvCam(bp,dt);if(TV)[gx,gz,gy]=TV;else if(shot&&shot.ap)[gx,gz,gy]=swoop(bp,gx,gz,rideC(bp,cam.x,cam.z));
   if(shot&&shot.putt&&hole&&!calm)[gx,gz,gy]=creep(bp,gx,gz);
+  if(shot&&!shot.putt&&!TV&&hole&&st=='down'&&!calm&&bp){draw.cn=(draw.cn||0)+1;if(draw.cn%20==1){const pn=$('panel');draw.ct=pn.classList.contains('off')?0:pn.getBoundingClientRect().top}if(draw.ct>H*.5){const lim=draw.ct-28,need=(CH+(gy!=null?gy:CY)-bp[1])*H*.95/(lim-H*.36);if(need>0)gz=Math.min(gz,bp[2]-need)}}
   const e=1-Math.exp(-dt*spd*(shot?shot.ap?2.6+2.2*shot.az:2.6:5));cam.x+=(gx-cam.x)*e;cam.z+=(gz-cam.z)*e;if(mem.lite){if(Math.abs(gx-cam.x)<.03)cam.x=gx;if(Math.abs(gz-cam.z)<.04)cam.z=gz}if(hole&&hole.co)CY+=((shot&&!calm&&(CB<40||st=='down'||ft>.8)?gy!=null?gy:rideC(bp,cam.x,cam.z):0)-CY)*(1-Math.exp(-dt*spd*3.4));shake*=Math.exp(-dt*14);
   X.setTransform(D,0,0,D,0,Math.sin(now*.09)*shake*D);const hy=H*.36;let g;
   const px=-130-clamp(cam.x*1.4,-120,120);const hit=mem.lite&&stillOn();if(hit==2)X.drawImage(still.c,0,0,W,H);else{cap=hit==1;if(N)skyN(px,hy,now);else X.drawImage(!hole||hole.co?skyC:sky,px,-5,SW,hy+9);
   const cw=SW,off=((calm||mem.lite?0:now*.0022)-cam.x*.8)%cw;for(const k of[-1,0,1]){const x=off+k*cw;if(x<W&&x+cw>0)X.drawImage(N?nt.clouds:clouds,x,0,cw,hy*.98)}
   if(!calm&&!mem.lite&&!N){X.strokeStyle='#3d4d55';X.lineWidth=1.5;X.lineCap='round';for(const b of birds){const t=(now*.012+b.o*9)%(W+300)-100,y=H*b.y+Math.sin(now/900+b.o)*5+H*.08,f=Math.sin(now/130+b.o)*3.2;X.beginPath();X.moveTo(t-7,y-f);X.quadraticCurveTo(t-3,y-2-f*.3,t,y);X.quadraticCurveTo(t+3,y-2-f*.3,t+7,y-f);X.stroke()}}
-  if(!hole)lightR(px,hy);X.fillStyle=N?'#0c1830':hole?hole.co?'#dfc292':'#58843f':'#4d7439';X.fillRect(0,hy,W,H);if(hole&&hole.co){ballC(bp,N);drawC();if(!cap)boatsC(now)}else if(hole&&hole.pr&&G3.ok)draw3();else if(hole){lay(gs,base);if(fine)lay(gs,fine,1)}else{lay(mem.lite&&st=='fly'?4:gs,N?{...RT,m:groundN}:RT);bayR(px,hy)}
-  if(N)hazeN(hy);else{g=X.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#ffc27fb0');g.addColorStop(.07,'#ffcf7a58');g.addColorStop(.3,'#ffcf7a14');g.addColorStop(.6,'#ffcf7a00');g.addColorStop(1,'#0f2e2a40');X.fillStyle=g;X.fillRect(0,hy,W,H)}
+  if(!hole)lightR(px,hy);X.fillStyle=N?'#0c1830':hole?hole.co?'#dfc292':'#58843f':'#4d7439';X.fillRect(0,hy,W,H);if(hole&&hole.co){ballC(bp,N);drawC();if(!cap)boatsC(now,C3.bd)}else if(hole&&hole.pr&&G3.ok)draw3();else if(hole){lay(gs,base);if(fine)lay(gs,fine,1)}else{lay(mem.lite&&st=='fly'?4:gs,N?{...RT,m:groundN}:RT);bayR(px,hy)}
+  if(N)hazeN(hy);else if(!(hole&&hole.co&&C3.bd)){g=X.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#ffc27fb0');g.addColorStop(.07,'#ffcf7a58');g.addColorStop(.3,'#ffcf7a14');g.addColorStop(.6,'#ffcf7a00');g.addColorStop(1,'#0f2e2a40');X.fillStyle=g;X.fillRect(0,hy,W,H)}
   if(!hole){if(cap)stripA(hy);else{beamR(px,hy,now);boatsR(px,hy)}}
   // ring around the live target
   if(hole){marks();drawCourse(now)}
