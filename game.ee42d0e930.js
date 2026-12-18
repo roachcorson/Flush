@@ -147,8 +147,8 @@ window.FEEL={f:0,i:0,a:0,c:'#fff8ea',card:null};
 window.feel=function(s){const e=Math.abs(s.err||0),h=Math.abs(s.heel||0),q=s.shank?0:s.flush?1:clamp(1-e/8,0,1)*clamp(1-h/.1,0,1)*.6;if(q<.05)return;FEEL.f=0;FEEL.i=0};
 window.mkCard=function(left,s,lat){left=Math.max(0,left);const sc=s.wet||s.ob?0:Math.round(clamp(105-left*3.5,0,100)),c=String(hole?cl:cc()),k=(hole?'c':'r')+c;mem.pb=mem.pb||{};const old=mem.pb[k]||0,pb=old>0&&sc>old;if(sc>old)mem.pb[k]=sc;
   mem.sh=(mem.sh||[]).concat([{c,f:s.flush?1:0,t:Math.round(Math.abs(offBeat(s))),x:lat==null?null:Math.round(lat*10)/10}]).slice(-120);save();rate();
-  return{carry:Math.round(s.carry||0),spin:Math.round((s.spin||0)*60/(2*Math.PI)/10)*10,left,sc,pb}};
-window.showCard=function(c,ex){$('card').innerHTML=c?`<div class="sc"><b>${c.carry}<i>yd</i></b><span>Carry</span></div><div class="sc"><b>${c.spin.toLocaleString('en-US')}</b><span>Spin rpm</span></div><div class="sc"><b>${c.left<.05?'In':c.left<10?Math.max(1,Math.round(c.left*3))+'<i>ft</i>':Math.round(c.left)+'<i>yd</i>'}</b><span>To pin</span></div>${c.pb?'<em>Closest yet with this club</em>':''}${ex||''}`:''};
+  return{carry:Math.round(s.carry||0),total:Math.round(s.total||s.carry||0),spin:Math.round((s.spin||0)*60/(2*Math.PI)/10)*10,left,sc,pb}};
+window.showCard=function(c,ex){$('card').innerHTML=c?`<div class="sc"><b>${c.carry}<i>yd</i></b><span>Carry</span></div>${c.total!=null?`<div class="sc"><b>${c.total}<i>yd</i></b><span>Total</span></div>`:''}<div class="sc"><b>${c.spin.toLocaleString('en-US')}<i>rpm</i></b><span>Spin</span></div><div class="sc"><b>${c.left<.05?'In':c.left<10?Math.max(1,Math.round(c.left*3))+'<i>ft</i>':Math.round(c.left)+'<i>yd</i>'}</b><span>To pin</span></div>${c.pb?'<em>Closest yet with this club</em>':''}${ex||''}`:''};
 window.rating=function(){const r=(mem.rr||[]).slice().sort((a,b)=>b-a).slice(0,8);return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0};
 window.addRound=function(n){mem.rr=(mem.rr||[]).concat([n]).slice(-20);save();rate()};
 window.rate=function(){const el=$('rt');if(!el)return;const sh=mem.sh||[],n=(mem.rr||[]).length,by={};for(const q of sh)if(q.x!=null){const b=String(q.c).split('_')[0];(by[b]=by[b]||[]).push(q.x)}
@@ -172,10 +172,40 @@ function shape0(s){if(s.shank)return'Shank';if(Math.abs(s.err)<2.2){const n=bend
   return a&&b?a+' '+b:a||(b?b[0].toUpperCase()+b.slice(1):'Straight')}
 // Timing in words. off = how many ms from ideal; 'Too' starts where the miss really costs you, which is sooner with hard clubs, past full, and on Tour.
 const offBeat=s=>Math.round(s.ms-(s.putt?360:IDEAL)),onBeat=s=>Math.abs(offBeat(s))<=(s.putt?25:15);
-function timing(s){const d=offBeat(s),k=mem.diff*(s.putt?1:(CL[cc()].er||1)*(s.len>1?1+(s.len-1)*5:1)),lim=s.putt?.06/(.0007*k):3/(.062*k),w=s.putt?60:27;let far=20;while(far<400&&soft(far,w)<lim)far+=2;
+// ---------- launch-monitor readout: face and path from above, impact on the face, and timing ----------
+const tmN=(v,d=1)=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(d);
+function tmStat(l,v,u,w){return`<div class="tst"><span>${l}</span><b>${v}<i>${u}</i></b><em>${w||'&nbsp;'}</em></div>`}
+function tmFP(face,path){
+  // seen from above, target straight up. Angles are drawn 2.5x so small numbers still read
+  const P=[60,60],ex=a=>clamp(a*2.5,-42,42)*R,dir=a=>[Math.sin(ex(a)),-Math.cos(ex(a))],pp=dir(path),ff=dir(face),ln=(d,a,b,c,w)=>`<line x1="${(P[0]+d[0]*a).toFixed(1)}" y1="${(P[1]+d[1]*a).toFixed(1)}" x2="${(P[0]+d[0]*b).toFixed(1)}" y2="${(P[1]+d[1]*b).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,fa=clamp(face*2.5,-42,42);
+  const arw=(d,k,c)=>{const f=v=>v.map(x=>x.toFixed(1)).join(','),e=[P[0]+d[0]*k,P[1]+d[1]*k],n=[-d[1],d[0]],a=[e[0]-d[0]*7+n[0]*3.6,e[1]-d[1]*7+n[1]*3.6],b=[e[0]-d[0]*7-n[0]*3.6,e[1]-d[1]*7-n[1]*3.6];return`<path d="M${f(a)}L${f(e)}L${f(b)}Z" fill="${c}"/>`};
+  return`<svg viewBox="22 6 76 76" class="tfp" aria-hidden="true"><line x1="60" y1="90" x2="60" y2="3" stroke="#fff4e04d" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="60" cy="50" r="5.6" fill="#f4f1ea" stroke="#0000002e"/>${ln(pp,-30,44,'#4fa8ff',2.6)}${arw(pp,48,'#4fa8ff')}
+<g transform="rotate(${fa.toFixed(1)} 60 60)"><rect x="41" y="60" width="38" height="9" rx="4.5" fill="#b9c2cc"/><rect x="41" y="60" width="38" height="2.4" rx="1.2" fill="#e9eef3"/></g>
+${ln(ff,0,36,'#ff5a4e',2.4)}${arw(ff,40,'#ff5a4e')}</svg>`}
+function tmImp(club,hx,hy,hand,shank){
+  // the face from in front, toe left and hosel right for a right-hander (mirrored for lefties). Heel is toward the hosel
+  const wood=/^(dr|w\d|hy)/.test(club),C=wood?[57,49]:[56,51],sc=1.15;
+  const face=wood?'M10,54C10,33 28,25 58,25C86,25 101,32 104,44L113,36L122,8L129,10L119,50C113,65 96,72 58,72C28,72 10,67 10,54Z':'M13,61C9,44 17,30 33,28L84,36C91,37 95,41 99,45L111,29L119,7L127,9L117,40C111,58 103,66 91,68L25,70C18,70 14,67 13,61Z';
+  const gr=wood?'':Array.from({length:8},(_,i)=>`<line x1="${24+i*.6}" y1="${40+i*3.3}" x2="${84-i*.4}" y2="${44+i*3.1}" stroke="#7e8a96" stroke-width=".8"/>`).join('');
+  const dx=C[0]+(shank?44:clamp(hx,-34,34)*sc),dy=C[1]-clamp(hy,-14,14)*sc;
+  return`<svg viewBox="0 0 132 92" class="tim" aria-hidden="true"><g${hand<0?' transform="translate(132,0) scale(-1,1)"':''}><path d="${face}" fill="#aeb8c3" stroke="#e4e9ee" stroke-width="1.2"/>${gr}
+<line x1="${C[0]}" y1="14" x2="${C[0]}" y2="86" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-dasharray="3 3"/><line x1="2" y1="${C[1]}" x2="130" y2="${C[1]}" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="7" fill="#ff7a1a" opacity=".28"/><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4" fill="#ff7a1a" stroke="#fff3" /></g></svg>`}
+window.tmGs=function(s){const h=mem.hand,club=String(cc()).split('_')[0],f=s.face||0,p=s.path||0,fp=f-p;
+  const sd=v=>Math.abs(v)<.05?'square':(v*h>0?'open':'closed');
+  const mmX=Math.round(Math.abs(s.heel||0)*130),hx=(s.heel||0)>0?mmX:-mmX,mmY=Math.round(clamp(-(s.late||0)*.05,-11,11)),
+    off=s.shank?tmStat('Impact offset','Hosel','',''):tmStat('Impact offset',mmX,'mm',mmX<1?'centre':(s.heel>0?'heel':'toe')),
+    hgt=tmStat('Impact height',Math.abs(mmY),'mm',mmY==0?'centre':mmY>0?'up':'down');
+  return`<div class="tmx"><div class="tmp"><p>Face and path</p>${tmFP(f,p)}<div class="trow">${tmStat('Face angle',tmN(f),'°',sd(f))}${tmStat('Face to path',tmN(fp),'°',sd(fp))}${tmStat('Club path',tmN(p),'°',Math.abs(p)<.05?'neutral':p*h>0?'in to out':'out to in')}</div></div>
+<div class="tmp"><p>Impact</p>${tmImp(club,hx,mmY,h,s.shank)}<div class="trow">${off}${hgt}</div></div>${timing(s,1)}</div>`};
+// the timing stat as a launch-monitor tile: number and word on one line, a slim scale under it with the last few swings faded
+window.tmT=function(o){const at=v=>clamp(50+v/o.R_*47,3,97).toFixed(1);
+  return`<div class="ttm"><div class="tth"><span>Timing</span><b>${o.d>0?'+':o.d<0?'−':''}${Math.abs(o.d)}<i>ms</i></b><i class="tbar" style="--b:${clamp(o.far/o.R_*47,7,47).toFixed(1)}%">${o.old.map((v,i)=>`<u style="left:${at(v)}%;opacity:${(.22+.1*(i+5-o.old.length)).toFixed(2)}"></u>`).join('')}<b style="left:${at(o.d)}%"></b><q>Fast</q><q>Slow</q></i><em${o.ok?' class="ok"':''}>${o.word}</em></div></div>`};
+function timing(s,v2){const d=offBeat(s),k=mem.diff*(s.putt?1:(CL[cc()].er||1)*(s.len>1?1+(s.len-1)*5:1)),lim=s.putt?.06/(.0007*k):3/(.062*k),w=s.putt?60:27;let far=20;while(far<400&&soft(far,w)<lim)far+=2;
   const R_=s.putt?200:120,at=v=>clamp(50+v/R_*47,3,97).toFixed(1),ok=onBeat(s),key=(s.prac?'x':'')+(s.putt?'tp':'tl'),old=mem[key]||[],word=ok?'Perfect':(Math.abs(d)<far?'Bit ':'Too ')+(d<0?'fast':'slow');
   const h=`<div class="g tm"><span>Timing</span><i class="t" style="--b:${clamp(far/R_*47,7,47).toFixed(1)}%">${old.map((v,i)=>`<u style="left:${at(v)}%;opacity:${(.25+.11*(i+5-old.length)).toFixed(2)}"></u>`).join('')}<b style="left:${at(d)}%"></b></i><em><q>Fast</q><q>Slow</q></em><span${ok?' class="ok"':''}>${word}<small>${d>0?'+':d<0?'−':''}${Math.abs(d)}</small></span></div>`;
-  mem[key]=[...old,d].slice(-5);save();return h}
+  mem[key]=[...old,d].slice(-5);save();return v2?tmT({d,ok,word,far,R_,old}):h}
 function tip(s){const t=Math.abs(s.err)/3,h=Math.abs(s.heel)/.09,m=Math.max(t,h),b=bendName(s),by=Math.round(Math.abs(s.bend)),shp=b!='straight'&&by>2&&m<.5;
   if(s.shank)return'Caught the hosel. Bring the club back to the spot you started from.';
   if(shp)return(s.flush?'Pure '+b:'Nice '+b)+', bent '+by+' yd. Swipe at a wider angle for more curve, narrower for less.';
@@ -196,7 +226,7 @@ function finish(){
   $('side').textContent=l;$('tip').textContent=test&&test.done?'Challenge over. Press "New challenge" to go again, or tap the flag button for free practice.':tip(shot);
   const row=(n,v,t,c='')=>`<div class="g"><span>${n}</span><i${c}><b style="left:${clamp(50+v*12,3,97)}%"></b></i><span>${t}</span></div>`;
   const bn=bendName(shot);
-  $('gs').innerHTML=row('Curve',shot.bend/10,Math.abs(shot.bend)<1.5?'straight':Math.round(Math.abs(shot.bend))+' yd '+(shot.bend>0?'right':'left'),' class="n"')+timing(shot)+row('Strike',shot.heel*mem.hand/.06,Math.abs(shot.heel)<.02?'centre':shot.heel>0?'heel':'toe');
+  $('gs').innerHTML=tmGs(shot);
   showCard(FEEL.card,test&&test.done?'<div class="rt1">Flush rating <b>'+rating()+'</b></div><button id="sgn" type="button">Sign for the leaderboard</button>':'');$('panel').classList.remove('off');if(test&&test.done)$('mode').textContent='New challenge';
 }
 // ---------- buttons
@@ -477,7 +507,7 @@ function endShot(){if(hole.co)return endShotC();st='down';held=0;const s=shot,wa
     $('big').innerHTML=s.putt?Math.round(s.total*3)+'<small> ft</small>':Math.round(s.total)+'<small> yd</small>';$('side').textContent=s.putt?msg:shape(s)+'. '+msg}
   $('tip').textContent=s.holed?(hole.pr?'Tap anywhere to pick your next spot, or hit Same spot to try that again.':`${mem.rounds} played, ${mem.vs>0?'+':''}${mem.vs||'even'} in total, best ${mem.low}. Tap anywhere to play it again.`):s.putt?(s.pace>1.04?'Quick stroke, so it ran out harder than you pulled it.':s.pace<.96?'Slow stroke, so it came up short of your pull.':Math.abs(s.path)>.7?'You pushed the stroke '+(s.path>0?'right':'left')+' of your aim.':'Good stroke. The rest was the read.'):tip(s);
   const row=(n,v,t,c='')=>`<div class="g"><span>${n}</span><i${c}><b style="left:${clamp(50+v*12,3,97)}%"></b></i><span>${t}</span></div>`,hl=Math.abs(s.heel)<.02?'centre':s.heel>0?'heel':'toe';
-  $('gs').innerHTML=(s.putt?row('Line',s.path/.6,Math.abs(s.path)<.3?'straight':Math.abs(s.path).toFixed(1)+'° '+(s.path>0?'right':'left'))+timing(s):row('Curve',s.bend/10,Math.abs(s.bend)<1.5?'straight':Math.round(Math.abs(s.bend))+' yd '+(s.bend>0?'right':'left'),' class="n"')+timing(s))+row('Strike',s.heel*mem.hand/.06,hl);if(!s.putt)showCard(mkCard(s.holed?0:toGo()/YD,s,null));
+  $('gs').innerHTML=(s.putt?row('Line',s.path/.6,Math.abs(s.path)<.3?'straight':Math.abs(s.path).toFixed(1)+'° '+(s.path>0?'right':'left'))+timing(s)+row('Strike',s.heel*mem.hand/.06,hl):tmGs(s));if(!s.putt)showCard(mkCard(s.holed?0:toGo()/YD,s,null));
   $('panel').classList.remove('off')}
 function blip(f0,f1,d,v){if(!ac||!mem.snd||ac.state!='running')return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 // ================= The Lab (short game area) =================
@@ -883,6 +913,13 @@ float fb=B.b*.75+C.b*.4;vec3 fr2=vec3(.452,.684,.300)+n1*.04+n3*vec3(.03,.03,.0)
 vec2 md=vec2(dot(w,vec2(.94,.34)),dot(w,vec2(-.34,.94)));float gf=B.a*.75+B.r*.35+C.r*.3,b1=stripe(md.x*1.95),b2=stripe(md.y*1.95);
 vec3 gn=mix(vec3(.548,.752,.352),vec3(.592,.790,.392),b1*.7+b2*.3)+n2*vec3(.05,.035,.0)+n3*vec3(.045,.02,-.01)+n1*.018;gn*=1.+gf*.15;
 float g0=s.r+n*.035+B.g*.03,on=1.-e(g0),sd=1.-e(s.g);c*=1.-.17*smoothstep(.14,.0,g0)*(1.-on);gn*=1.+.05*smoothstep(-.30,.0,g0);c=mix(c,gn,on);
+// close-up grass: blades stretched along the line of play, clumps and tufts. Mipmaps fade it to nothing with distance so it never shimmers.
+// The rough gets shaggy light tips and dark gaps, the fairway and fringe a fine mown grain, the green only a whisper.
+{vec4 D1=texture(N,vw*vec2(1.10,.30)+.13)-.5,D2=texture(N,vw*vec2(.42,.105)+.57)-.5,D3=texture(N,vw*vec2(.16,.042)+.29)-.5;
+float mfi=1.-smoothstep(-.20,.20,fc+ed*2.2+rb*.25),mfa=1.-smoothstep(-.28,.28,s.a+ed*1.6),mte=1.-e(te+ed),mfr=1.-smoothstep(-.16,.16,s.r-1.3+ed);
+float cut=clamp(mfi+mfa+mte+mfr,0.,1.),ru=(1.-cut)*(1.-on),st=mix(mix(.12,.40+.14*k4.g,ru),.05,on);
+float bl=D1.r*.75+D2.g*.60+D3.b*.45;c*=1.+bl*st;c+=vec3(.040,.045,.004)*smoothstep(.12,.40,D1.g+D2.r*.6)*st*2.2;
+c*=1.-ru*(.20*smoothstep(.10,.42,D2.a+D3.a*.7)+.10*smoothstep(.15,.45,D1.a));c=mix(c,c*vec3(1.06,1.02,.86),ru*smoothstep(.0,.35,D3.r)*.6);}
 // beach, where low ground meets the water
 float be=smoothstep(2.05,1.55,ht+n*.5)*smoothstep(17.,14.,sea)*step(.0,sea)*(1.-ou);vec3 bs=vec3(.865,.765,.590)+n1*.07;bs*=1.+(B.g*.6+C.g*.4)*.12;bs*=mix(vec3(.66,.60,.55),vec3(1.),smoothstep(.2,3.5,sea+n*1.2));c=mix(c,bs,be);
 c*=1.-.38*smoothstep(.45,.0,s.g)*(1.-sd);
@@ -968,7 +1005,7 @@ function endShotC(){st='down';held=0;const s=shot,S=hole.stat,n0=hole.strokes;le
   else{$('big').innerHTML=s.putt?Math.round(s.total*3)+'<small> ft</small>':Math.round(s.total)+'<small> yd</small>';$('side').textContent=s.putt?msg:shape(s)+'. '+msg;rd().at={i:hole.i,x:hole.x,z:hole.z,n:hole.strokes,on:hole.on,s:S};if(day&&!day.free)mem.dy.at=rd().at;save()}
   $('tip').textContent=hole.done?'Tap anywhere for the scorecard.':s.putt?(s.pace>1.04?'Quick stroke, so it ran out harder than you pulled it.':s.pace<.96?'Slow stroke, so it came up short of your pull.':Math.abs(s.path)>.7?'You pushed the stroke '+(s.path>0?'right':'left')+' of your aim.':'Good stroke. The rest was the read.'):(s.wet||s.ob)&&(s.flush||Math.abs(s.err)<1.5)?'Well struck, wrong line. Tap Map to see the carry.':tip(s);
   const row=(n,v,t,c='')=>`<div class="g"><span>${n}</span><i${c}><b style="left:${clamp(50+v*12,3,97)}%"></b></i><span>${t}</span></div>`,hl=Math.abs(s.heel)<.02?'centre':s.heel>0?'heel':'toe';
-  $('gs').innerHTML=(s.putt?row('Line',s.path/.6,Math.abs(s.path)<.3?'straight':Math.abs(s.path).toFixed(1)+'° '+(s.path>0?'right':'left'))+timing(s):row('Curve',s.bend/10,Math.abs(s.bend)<1.5?'straight':Math.round(Math.abs(s.bend))+' yd '+(s.bend>0?'right':'left'),' class="n"')+timing(s))+row('Strike',s.heel*mem.hand/.06,hl);if(!s.putt){const t=hole.aimed,c=mkCard(s.holed?0:t?99:toGo()/YD,s,null);if(t){c.left=toGo()/YD;c.sc=s.wet||s.ob?0:Math.round(clamp(106-t*2.6,0,100))}showCard(c)}$('panel').classList.remove('off')}
+  $('gs').innerHTML=(s.putt?row('Line',s.path/.6,Math.abs(s.path)<.3?'straight':Math.abs(s.path).toFixed(1)+'° '+(s.path>0?'right':'left'))+timing(s)+row('Strike',s.heel*mem.hand/.06,hl):tmGs(s));if(!s.putt){const t=hole.aimed,c=mkCard(s.holed?0:t?99:toGo()/YD,s,null);if(t){c.left=toGo()/YD;c.sc=s.wet||s.ob?0:Math.round(clamp(106-t*2.6,0,100))}showCard(c)}$('panel').classList.remove('off')}
 // the scorecard
 function openCard(){if(day)return dayCard();const c=rd(),n=c.sc.length,T=c.sc.reduce((a,b)=>a+b,0),P_=NINE.slice(0,n).reduce((a,h)=>a+h.par,0),done=n>8,end=!!c.end,none=!n&&!(hole&&hole.strokes),S=c.st.reduce((a,s)=>({f:a.f+s.f,g:a.g+s.g,p:a.p+s.p}),{f:0,g:0,p:0}),F4=NINE.slice(0,n).filter(h=>h.par>3).length;
   const cell=(v,i)=>{if(v==null)return i==n&&!done?`<td${end?'':' class="now"'}></td>`:'<td></td>';const d=v-NINE[i].par;return`<td><b class="${d<-1?'e':d<0?'b':d>1?'d':d>0?'o':''}">${v}</b></td>`};
@@ -1195,7 +1232,7 @@ function pracHit(len,ang,ms,off){const pt=hole&&cl=='putter',s={...(pt?puttS(len
   $('big').innerHTML=pt?Math.max(1,Math.round(reach(len)))+'<small> ft pace</small>':Math.round(len*100)+'<small>% power</small>';
   $('side').textContent=pt?'Practice stroke':'Practice swing. Ball flight: '+shape0(s).toLowerCase();
   $('tip').textContent=pt?(s.pace>1.04?'Quick stroke. A real putt would run out past your pull.':s.pace<.96?'Slow stroke. A real putt would come up short of your pull.':Math.abs(s.path)>.7?'That stroke went '+(s.path>0?'right':'left')+' of your aim.':'Good stroke. Do the same for real.'):onBeat(s)&&s.flush?'Perfect. Do the same for real.':tip(s);
-  $('card').innerHTML='';$('gs').innerHTML=row('Path',pt?s.path/.6:s.path/4,deg(s.path),pt?'':' class="n"')+timing(s)+row('Strike',s.heel*mem.hand/.06,hl);$('panel').classList.remove('off')}
+  $('card').innerHTML='';$('gs').innerHTML=pt?row('Path',s.path/.6,deg(s.path))+timing(s)+row('Strike',s.heel*mem.hand/.06,hl):tmGs(s);$('panel').classList.remove('off')}
 // ---------- reading the swing: the same swing gives the same numbers, at any length and on any screen
 // P: finger samples {x,y,t}, the last one just over the ball line; tx: the moment it crossed; F: a full pull.
 // The swing starts at the last turn before the ball, so you can pull too far and ease back. The clock starts once the
