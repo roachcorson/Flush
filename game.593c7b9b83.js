@@ -1240,7 +1240,7 @@ function boatsC(now,late){if(!K.fleet)return;for(const b of K.fleet){const[a,sx]
     const ox=p[0]-w*1.2,oy=p[1]-h*1.15,y=p[1]+Math.sin(now*.0012+b.p*9)*h*.012*(calm?0:1),turn=(fr.c<0?-1:1);churn(g,p[0]-ox,y-oy-h*.1,w,sx*turn);g.save();g.translate(p[0]-ox,y-oy);g.scale(sx*turn,1);g.drawImage(boatPic(b.b,0,w*q),-w/2,-h,w,h);g.restore();
     g.globalCompositeOperation='source-atop';g.globalAlpha=(1-Math.exp(-Math.pow(Math.max(d-60,0)/520,1.15)))*.62;g.fillStyle='#e6b080';g.fillRect(0,0,cw,ch);if(late){const u=(p[1]-h*.3-H*.36)/(H*.64);g.globalAlpha=u<.07?.69-u*4.9:Math.max(.05,.345-(u-.07)*1.2);g.fillStyle='#ffc97d';g.fillRect(0,0,cw,ch)}g.globalAlpha=1;g.globalCompositeOperation='destination-out';
     for(const t of HT){if(t.z>=v[1])continue;const e=P(t.x,t.y-.12,t.z);if(!e)continue;const th=t.h*e[2],tw=th*.8;if(Math.abs(e[0]-p[0])>(tw+w*2)/2||e[1]<oy||e[1]-th>p[1]+2)continue;const im=spr[t.s];if(im)g.drawImage(im[0],e[0]-tw/2-ox,e[1]-th*.988-oy,tw,th)}
-    const rk=[Math.round(a),cam.x.toFixed(1),cam.z.toFixed(1),(CH+CY).toFixed(1),fr.x,fr.z].join();if(b.rk!=rk){b.rk=rk;b.rv=ridgeAt(v[0],v[1])}const r=b.rv;X.save();X.beginPath();X.rect(0,-20,W,Math.min(H,r<p[1]-1.5?r:p[1]+3)+20);X.clip();X.drawImage(hull,0,0,cw,ch,ox,oy,cw/q,ch/q);X.restore()}}
+    const rk=[Math.round(a),cam.x.toFixed(1),cam.z.toFixed(1),(CH+CY).toFixed(1),fr.x,fr.z].join();if(b.rk!=rk){b.rk=rk;b.rv=[];for(let s=-2.2;s<=2.21;s+=.4){const vx=v[0]+s*b.h*.9,q=P(vx,-hole.y0,v[1]),r=ridgeAt(vx,v[1]);if(q)b.rv.push([q[0],Math.min(H,r<p[1]-1.5?r:p[1]+3)])}}const R=b.rv;X.save();X.beginPath();if(R.length>1){const e=R.length-1,l=Math.min(R[0][0],ox)-4,rt=Math.max(R[e][0],ox+cw/q)+4;X.moveTo(l,-20);X.lineTo(l,R[0][1]);for(const[a,c]of R)X.lineTo(a,c);X.lineTo(rt,R[e][1]);X.lineTo(rt,-20);X.closePath()}else X.rect(0,-20,W,p[1]+23);X.clip();X.drawImage(hull,0,0,cw,ch,ox,oy,cw/q,ch/q);X.restore()}}
 // ---------- Light graphics: the scene is painted once and kept while the camera is still, so lining up and swinging cost almost nothing
 const still={c:null,k:'',n:0,b:null};let cap=false,GP=0,half=false,tickN=0,slowN=0;
 // 0 the view is moving, 1 just settled so paint and keep it, 2 reuse it
@@ -1302,7 +1302,11 @@ function pracSet(on,quiet){prac=on;pf=trail=null;if(!swing)club={x:0,y:0};
 $('prac').onclick=()=>{if(st=='fly'||swing||map||!$('sc9').hidden||test&&test.done||hole&&hole.done)return;audio();if(st=='down'){next();cam={x:0,z:-CB}}shut();$('set').hidden=true;$('opt').setAttribute('aria-expanded',false);pracSet(!prac)};
 pracUI();
 // once a frame: leave practice when the hole, spot or game changes, run the follow-through, show or hide the button
-function pracTick(dt){if(prac){const c=pracCtx();if(map||st!='ready'||c.some((v,i)=>v!==pwas.ctx[i]))pracSet(false,1)}
+const viewOk=()=>!!(hole&&hole.co)&&st!='fly'&&!swing&&$('sc9').hidden&&!hole.done;
+$('vg').onclick=()=>{if(!(hole&&hole.co)||!map)return;audio();playC()};
+$('vm').onclick=()=>{if(map||!viewOk())return;audio();openHoleMap()};
+let viewK='';function viewTick(){const c=!!(hole&&hole.co),m=!!map,o=c&&(st=='fly'||!!swing||!$('sc9').hidden||!!hole.done),k=[c,m,o].join();if(k==viewK)return;viewK=k;$('view').hidden=!c;$('flag').style.display=c?'none':'';$('view').classList.toggle('off',o);$('vg').classList.toggle('on',!m);$('vm').classList.toggle('on',m);$('vg').setAttribute('aria-pressed',!m);$('vm').setAttribute('aria-pressed',m)}
+function pracTick(dt){viewTick();if(prac){const c=pracCtx();if(map||st!='ready'||c.some((v,i)=>v!==pwas.ctx[i]))pracSet(false,1)}
   if(pf&&(pf.t+=dt)>.42&&!pf.k){pf.k=1;if(!swing)club={x:0,y:0}}
   $('prac').classList.toggle('off',st=='fly'||!!swing||!!map||!$('sc9').hidden||!!(hole&&hole.done||test&&test.done))}
 // a club moving through air, and a brush of the grass
@@ -1871,8 +1875,7 @@ function draw(now){
     if(!hole||st=='ready'){X.strokeStyle=hole?'#fff8eac0':'#fff8ea77';X.lineWidth=2;X.beginPath();X.moveTo(0,18);X.lineTo(0,F*1.1);X.stroke()}
     const tr=swing?swing.p:trail;if(tr&&tr.length>1){X.lineJoin=X.lineCap='round';for(const[c,w]of[['#ffd98a30',9],['#ffe2a0d0',2.5]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();tr.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.stroke()}}
     if(st!='fly'&&st!='down'){X.save();const pt=hole&&cl=='putter';if(prac)X.globalAlpha=.38;X.translate(0,.9);X.scale(.76,.76);if(CB<20)X.scale(pt?.86:.85,pt?.86:.85);if(!pt)el(-8,7,13,4,'#0a241e77');g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}
-      if(hole&&hole.pct){const k=Math.max(-.5,(hole.pct-.1)*10);if(hole.lie=='sand'){X.fillStyle='#e9d3a2';X.beginPath();X.moveTo(-17,10);X.quadraticCurveTo(-9,5-k*5,0,7-k*5);X.quadraticCurveTo(9,5-k*5,17,10);X.quadraticCurveTo(0,17,-17,10);X.fill();X.strokeStyle='#b8935f';X.lineWidth=1;X.beginPath();X.moveTo(-12,6.5-k*3);X.quadraticCurveTo(0,9-k*6,12,6.5-k*3);X.stroke()}
-        else{X.lineCap='round';for(let i=0;i<26;i++){const x=-17+i*1.36,h=7+k*8+rnd(i+300)*5,b=(rnd(i+330)-.5)*7;X.strokeStyle=['#3f7433','#6ba04a','#8fbf5f'][i%3];X.lineWidth=1.7;X.beginPath();X.moveTo(x,11);X.quadraticCurveTo(x+b*.3,11-h*.6,x+b,11-h);X.stroke()}}}X.restore()}
+X.restore()}
     const back=hole&&cl=='putter'?14:CB<20?21:23;let cx=club.x-(hole&&cl=='putter'?2:4)*mem.hand,cy=club.y;const fl=st=='fly'?ft:pf&&pf.t<.42?pf.t:-1;if(fl>=0){const u=Math.min(1,fl*5);cy=club.y-u*70;cx-=mem.hand*u*u*50}
     if(st!='down'&&fl<=.4){const A=fl>=0?clamp((.4-fl)*5,0,1):pf?clamp((pf.t-.42)*5,0,1):1,m=mem.hand,pt=hole&&cl=='putter',up=clamp(cy/F,0,1.2),z=(1+up*.5)*CK,ro=-up*(pt?.05:.3),y0=cy+back*CK;X.globalAlpha=A;
       const lift=pt?8:40;el(cx-12*up+(pt?0:2*m),y0+(pt?9:12)+lift*up,(pt?23:24)*z,6*z,`rgba(8,30,25,${.46-up*.2})`);
