@@ -1485,6 +1485,11 @@ if(!lbOn())document.documentElement.classList.add('nolb');
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 cv.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+// the tips box can be put away: a small Hide on the box, and Options > Tips brings it back
+{const P=document.documentElement,b=document.createElement('button');b.id='tipx';b.type='button';b.textContent='Hide';b.setAttribute('aria-label','Hide tips');$('panel').appendChild(b);
+ const row=$('tips'),sync=()=>{P.classList.toggle('notips',!!mem.notip);for(const x of row.children)x.setAttribute('aria-pressed',+x.dataset.v==(mem.notip?0:1))};
+ b.onclick=e=>{e.stopPropagation();mem.notip=1;save();sync()};b.addEventListener('pointerdown',e=>e.stopPropagation());
+ row.onclick=e=>{const v=e.target.dataset.v;if(v==null)return;mem.notip=v=='0'?1:0;save();sync()};sync()}
 // ---------- holes are got ready ahead of time: the ground data and mesh for the hole you are about to play are worked out a few
 // milliseconds a frame while you play this one, so walking to the next tee only has to hand them to the graphics chip.
 // Only the next hole is kept ready (a hole's ground is tens of megabytes).
@@ -1756,7 +1761,7 @@ function draw(now){
   if(shot){const n=st=='fly'?Math.min(shot.pts.length,Math.floor(ft*120)+1):shot.pts.length;X.lineCap=X.lineJoin='round';
     const run=(from,c,w)=>{X.strokeStyle=c;X.lineWidth=w;X.beginPath();let pen=0;for(let i=from;i<n;i+=3){const p=P(...shot.pts[i]);if(!p||p[2]>H*.1){pen=0;continue}pen?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);pen=1}X.stroke()};
     run(0,'#15203f38',3.6);run(0,'#fff8eae0',1.8);
-    const s=P(bp[0],gv(bp[0],bp[2]),bp[2]),p=P(...bp);if(p&&!(hole&&st=='down'&&(shot.holed||shot.wet))){if(!shot.putt)el(s[0],s[1],Math.max(2.5,p[2]*(.18-.1*(shot.az||0))),Math.max(1,p[2]*(.06-.03*(shot.az||0))),'#12302a88');const r=shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):clamp(p[2]*.45,3.4,9-4.2*(shot.az||0));el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}
+    const s=P(bp[0],gv(bp[0],bp[2]),bp[2]),p=P(...bp);if(p&&!(hole&&st=='down'&&(shot.holed||shot.wet))){if(!shot.putt)el(s[0],s[1],Math.max(clamp(2.5-(p[3]-30)*.008,1.2,2.5),p[2]*(.18-.1*(shot.az||0))),Math.max(.6,p[2]*(.06-.03*(shot.az||0))),'#12302a88');const r=shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):clamp(p[2]*.45,clamp(3.4-(p[3]-30)*.0115,1.45,3.4),9-4.2*(shot.az||0));el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}
     if(st=='fly'&&ft>.15&&(!mem.lite||!(tickN=(tickN+1)%5)))$('big').innerHTML=shot.putt?Math.round(Math.hypot(bp[0],bp[2])/FT)+'<small> ft</small>':Math.round(Math.hypot(bp[0],bp[2])/YD)+'<small> yd</small>'}
   if(st=='fly'&&spd>1.15){X.globalAlpha=clamp((spd-1)/2,0,1)*.8;X.fillStyle='#fff8ea';X.shadowColor='#0d2a24aa';X.shadowBlur=8;for(const o of[-15,3]){X.beginPath();X.moveTo(W/2+o,H*.86-11);X.lineTo(W/2+o+15,H*.86);X.lineTo(W/2+o,H*.86+11);X.fill()}X.shadowBlur=0;X.globalAlpha=1}
   if(FEEL.f>0){FEEL.f-=dt;ft=1e-4}if(FEEL.i>0){FEEL.i-=dt;X.globalAlpha=clamp(FEEL.i/.2,0,1)*FEEL.a;X.fillStyle=FEEL.c;X.fillRect(0,-10,W,H+20);X.globalAlpha=1}if(trans>0){trans-=dt*2.6;X.globalAlpha=clamp(trans,0,1);X.fillStyle='#12352f';X.fillRect(0,-10,W,H+20);X.globalAlpha=1}
