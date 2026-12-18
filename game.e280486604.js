@@ -653,6 +653,8 @@ function endPractice(s){const yell=cheer();if(s.ob){const k=.96;[hole.x,hole.z]=
   $('side').textContent=(s.putt?'':shape(s)+'. ')+(s.tree?'Off a tree. ':'')+m+', '+(surfP(hole.x,hole.z)=='green'||d<9?Math.round(d/FT)+' ft':Math.round(d/YD)+' yd')+' left'}
 
 // a real cup: worn edge, white rim, liner lit on the far wall, dark below, and your ball in it if you made it
+// with the cup drawn in the land, only a holed ball is painted, sitting down inside it
+function cupIn(x,z){if(!(shot&&st=='down'&&shot.holed&&Math.hypot(shot.x-x,shot.z-z)<.2))return;const c=P(x,gv(x,z),z);if(!c)return;const rx=Math.max(2.5,c[2]*.118),ry=Math.max(1.1,rx*Math.min(.9,(CH+CY-gv(x,z))/c[3]*1.12)),[a,b]=c,r=rx*.39;X.save();X.beginPath();X.ellipse(a,b,rx*.97,ry*.97,0,0,7);X.clip();el(a+rx*.08,b+ry*.42,r*1.15,r*.95,'#00000066');const g=X.createRadialGradient(a+r*.3,b+ry*.2-r*.4,r*.1,a,b+ry*.25,r*1.1);g.addColorStop(0,'#fff');g.addColorStop(.6,'#efe8d8');g.addColorStop(1,'#9a927f');el(a,b+ry*.25,r,r,g);X.restore()}
 function cup(x,z){const c=P(x,gv(x,z),z);if(!c||c[3]>70)return;const rx=Math.max(2.5,c[2]*.118),ry=Math.max(1.1,rx*Math.min(.9,CH/c[3]*1.12)),[a,b]=c,E=(dx,dy,k,f)=>{X.beginPath();X.ellipse(a+dx,b+dy,rx*k,ry*k,0,0,7);X.fillStyle=f;X.fill()};
   if(rx<4){E(0,0,1.28,'#fffdf2');E(0,ry*.14,.95,'#12261f');return}
   E(0,ry*.1,1.42,'#1f532a2e');E(0,ry*.04,1.22,'#2a5f2f55');E(0,0,1.1,'#fffef6');X.save();X.beginPath();X.ellipse(a,b,rx*.95,ry*.95,0,0,7);X.clip();
@@ -663,7 +665,7 @@ function cup(x,z){const c=P(x,gv(x,z),z);if(!c||c[3]>70)return;const rx=Math.max
 // course-only drawing
 // the tee furniture: two plain wooden blocks, and a weathered post sign with the hole and par on it
 // ---------- the ball as part of the 3D scene (full graphics on the course). Light graphics keeps the painted ball.
-const ballR=(p,bp)=>shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):Math.max(1.3,6.84*(1-.80*Math.sqrt(clamp(Math.hypot(bp[0],bp[2])/Math.max(1,Math.hypot(shot.pts.at(-1)[0],shot.pts.at(-1)[2])),0,1))));
+const ballR=(p,bp)=>shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):Math.max(1.3,shot.tv&&shot.tv.on?Math.min(4.5,p[2]*.13):0,6.84*(1-.80*Math.sqrt(clamp(Math.hypot(bp[0],bp[2])/Math.max(1,Math.hypot(shot.pts.at(-1)[0],shot.pts.at(-1)[2])),0,1))));
 function ballC(bp,N){C3.ob=null;if(mem.lite||!C3.ok||!shot||!bp||map||(st=='down'&&(shot.holed||shot.wet)))return;const p=P(...bp);if(!p)return;
   const gy=gv(bp[0],bp[2]),hg=Math.max(0,bp[1]-gy),r=ballR(p,bp),d=p[3],f=p[2],cr=Math.max(1.5,CH+CY-gy),az=shot.az||0;
   // the land mesh is a touch coarser than the true ground, so a ball lying on it is tested a little toward the camera
@@ -677,6 +679,21 @@ function ballC(bp,N){C3.ob=null;if(mem.lite||!C3.ok||!shot||!bp||map||(st=='down
 function ballTop(hy,N){const b=C3.ob,[px,pz]=pinV(),c=P(px,gv(px,pz),pz);if(!c||c[3]>70||b.d>c[3]+.02)return;const h=Math.max(10,c[2]*3.6);if(Math.abs(b.sx-c[0])>b.r+c[2]*.2+3||b.sy<c[1]-h-b.r||b.sy>c[1]+b.r+4)return;
   const q=C3.c.width/W,R=b.r+.4,x0=Math.floor(b.sx-R-1),y0=Math.floor(b.sy-R-1),n=Math.ceil(2*R+3);X.save();X.beginPath();X.arc(b.sx,b.sy,R,0,7);X.clip();X.drawImage(C3.c,x0*q,y0*q,n*q,n*q,x0,y0,n,n);
   if(N)hazeN(hy);else{const g=X.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#ffc27fb0');g.addColorStop(.07,'#ffcf7a58');g.addColorStop(.3,'#ffcf7a14');g.addColorStop(.6,'#ffcf7a00');g.addColorStop(1,'#0f2e2a40');X.fillStyle=g;X.fillRect(x0,y0,n,n)}X.restore()}
+// ---------- TV coverage on the course (full graphics): the tee camera holds still while the ball climbs, then the picture cuts
+// to a tower camera by the landing area. The ball drops into frame, lands and runs out, with a slow pan like a camera operator's.
+// lowest the tower can stand and still see a spot on the ground over the land in between
+function tvY(b,x,z){const gb=gv(b[0],b[2]);let y=gv(x,z)+3.2-CH;for(let i=1;i<12;i++){const t=i/12,g=gv(x+(b[0]-x)*t,z+(b[2]-z)*t);y=Math.max(y,(g+1.2-gb*t)/(1-t)-CH)}return y}
+function tvPlan(s){const n=s.pts.length,li=Math.min(n-1,Math.floor(s.land*120)),l=s.pts[li],e=s.pts[n-1];if(!(s.land>1.3)||Math.hypot(l[0],l[2])<45)return null;
+  let x,z,h,g,d;if(s.ap){({x,z,h,g}=s.ap);d=Math.max(l[2],e[2])-z}else{const half=W/2/(H*.95),a=Math.min(l[0],e[0]),b=Math.max(l[0],e[0]);d=clamp(Math.max(36,Math.abs(e[2]-l[2])+24,(b-a)/2/half*1.25+14),36,80);x=(a+b)/2;z=Math.max(l[2],e[2])-d;h=.125*d;g=Math.max(gv(l[0],l[2]),gv(e[0],e[2]))}
+  if(z<12)return null;let y=0;const zf=Math.max(l[2],e[2]),ge=gv(e[0],e[2]);
+  // the tower has to clear the land in front of it; once its height is known, stand it back far enough that the ball comes to rest mid-picture, clear of the shot card
+  for(let k=0;k<4;k++){y=Math.max(g+Math.max(h,.147*d)-CH,tvY(l,x,z),tvY(e,x,z));const z2=Math.max(12,zf-Math.max(d,(CH+y-ge)/.235));if(Math.abs(z2-z)<.5)break;z=z2}d=zf-z;
+  // cut just before the ball comes into the tower camera's picture
+  let t=s.land-.6;for(let i=Math.floor(li*.3);i<li;i+=4){const b=s.pts[i],dz=b[2]-z;if(dz>4&&H*.36+(CH+y-b[1])*H*.95/dz>-10){t=i/120-.5;break}}
+  return{x,z,y,far:d+25,t:Math.max(.8,Math.min(t,s.land-.25)),on:0}}
+function tvCam(bp,dt){const s=shot;if(!hole||!hole.co||mem.lite||calm||s.putt||CB<40||!s.pts||!s.land)return null;if(s.tv===undefined)s.tv=tvPlan(s);const T=s.tv;if(!T)return null;
+  if(!T.on){if(st=='fly'&&ft<T.t)return[0,-CB,0];T.on=1;cam.x=T.px=T.x;cam.z=T.pz=T.z;CY=T.y;trans=Math.max(trans,.45);s.az=1}
+  const k=1-Math.exp(-dt*1.2),tx=T.x+(bp[0]-T.x)*.4,tz=Math.max(T.z,bp[2]-T.far);T.px+=(tx-T.px)*k;T.pz+=(tz-T.pz)*k;return[T.px,T.pz,T.y]}
 function teeKit(){const pt=(x,z)=>{const v=toV(x,z);return P(v[0],gv(...v),v[1])};
   for(const x of[-3.1,3.1]){const p=pt(x,2.1);if(!p||p[3]<CB*.5||p[3]>130)continue;const m=Math.max(6,p[2]),w=m*.44,h=m*.22;el(p[0]+w*.08,p[1]+h*.12,w*.62,h*.42,'#0d221c55');X.fillStyle='#1f2224';X.fillRect(p[0]-w/2,p[1]-h,w,h);X.fillStyle='#3d4245';X.fillRect(p[0]-w/2,p[1]-h-h*.32,w,h*.32);X.fillStyle='#fff4e055';X.fillRect(p[0]-w/2,p[1]-h-h*.32,w,Math.max(.8,h*.07))}
   if(hole.strokes||hole.x||hole.z)return;const p=pt(-6.4,-.6);if(!p||p[3]<CB*.3||p[3]>140)return;const m=Math.max(14,p[2]*2.1),ph=m*.85,sw=m*.9,sh=m*.56,x=p[0],y=p[1];
@@ -686,7 +703,7 @@ function teeKit(){const pt=(x,z)=>{const v=toV(x,z);return P(v[0],gv(...v),v[1])
   X.font=`600 ${Math.max(6,Math.round(sh*.25))}px Flush,"Barlow Condensed",sans-serif`;X.fillText('PAR '+hole.par,x+sw*.2,top+sh*.42);X.fillText(YDS[hole.i]+' YD',x+sw*.2,top+sh*.76)}
 function drawCourse(now){
   const[px0,pz0]=pinV(),c=P(px0,gv(px0,pz0),pz0);
-  drawGrid(now);if(hole.pr){for(const q of PP)cup(...toV(q.x,q.z));return}if(hole.co){if(!calm&&C3.sp&&st!='fly'){X.fillStyle='#fff3cf';C3.sp.forEach((v,i)=>{const p=P(...v);if(!p||p[3]<40||p[0]<-9||p[0]>W+9)return;const al=Math.max(0,Math.sin(now/430+i*2.3))**2*.8;if(al<.05)return;if(v[3]!==cam.z+CY){v[3]=cam.z+CY;v[4]=ridgeAt(v[0],v[2])<p[1]-1}if(v[4])return;X.globalAlpha=al;X.fillRect(p[0],p[1],Math.max(1.6,p[2]*.5),Math.max(1,p[2]*.07))});X.globalAlpha=1}if(st!='fly'||ft<.5)teeKit();return cup(px0,pz0)}
+  drawGrid(now);if(hole.pr){for(const q of PP)cup(...toV(q.x,q.z));return}if(hole.co){if(!calm&&C3.sp&&st!='fly'){X.fillStyle='#fff3cf';C3.sp.forEach((v,i)=>{const p=P(...v);if(!p||p[3]<40||p[0]<-9||p[0]>W+9)return;const al=Math.max(0,Math.sin(now/430+i*2.3))**2*.8;if(al<.05)return;if(v[3]!==cam.z+CY){v[3]=cam.z+CY;v[4]=ridgeAt(v[0],v[2])<p[1]-1}if(v[4])return;X.globalAlpha=al;X.fillRect(p[0],p[1],Math.max(1.6,p[2]*.5),Math.max(1,p[2]*.07))});X.globalAlpha=1}if(st!='fly'||ft<.5)teeKit();return C3.cupOn&&!mem.lite?cupIn(px0,pz0):cup(px0,pz0)}
   if(!calm&&CB>20){X.fillStyle='#fff6d6';for(let i=0;i<60;i++){const o=WATER[0],a=rnd(i+11)*6.28,r=Math.sqrt(rnd(i+12))*.9,v=toV(o.x+Math.cos(a)*o.a*r,o.z+Math.sin(a)*o.b*r),p=P(v[0],0,v[1]);if(!p)continue;X.globalAlpha=Math.max(0,Math.sin(now/500+i*2.3))*.75;X.fillRect(p[0],p[1],Math.max(2,p[2]*.5),1.3)}X.globalAlpha=1}
   cup(px0,pz0)}
 // Green grid over the whole putting surface. Squares run straight along your line to the flag, 3 feet each when putting.
@@ -744,7 +761,7 @@ function pulse(q){const t=ft/1.35;if(t>.6)return;X.save();X.globalCompositeOpera
 function blown(x,y,u,on,label,now,seed,side){const S=FLOW[gust<4.75?0:1],fd=side<0?-1:1,rate=(S==FLOW[0]?.8+gust*.06:.72+gust*.04)*(.94+rnd(seed+5)*.12),f=calm?3:Math.floor((now/1000*rate/S.t+rnd(seed+3))*S.n)%S.n,L=hang(S,f,on,label,fd<0?1:0);if(!L)return;
   const lv=clamp(Math.floor(Math.log2(S.u/(u*D))),0,3),sx=u*fd*clamp(.48+.56*Math.abs(side),.48,1);X.save();X.translate(x,y);X.scale(sx,u);X.imageSmoothingQuality='high';X.drawImage(L[lv],S.x,S.y,S.w/S.u,S.h/S.u);X.restore();if(u>40){X.fillStyle='#23302f';X.beginPath();X.ellipse(x,y-u*.006,u*.0125,u*.011,0,0,7);X.fill()}}
 function holePin(now,pn=hole.pin){if(cap)return;const on=pn==hole.pin,v=toV(pn.x,pn.z),p=P(v[0],gv(...v),v[1]);if(!p||p[3]<2.5)return;const h=Math.max(on?34:22,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*p[2]),w=Math.max(1.6,h*.022);const see=on?1:clamp((120-h)/40,0,1);if(h>H||!see)return;if(hole.co&&p[3]>30){const r=ridgeAt(...v);if(r<p[1]-1.5){if(r<p[1]-h*1.3)return;X.save();X.beginPath();X.rect(0,-20,W,r+20);X.clip();hole.hid=1}}X.globalAlpha=see;
-  X.strokeStyle='#12302a66';X.lineWidth=w;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke();for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}
+  if(!(hole.co&&on&&C3.psOn&&!mem.lite)){X.strokeStyle='#12302a66';X.lineWidth=w;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke()}for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}
   if(!gust)limp(p[0],p[1]-h,h,on,pn.k,now,pn.k||1);else blown(p[0],p[1]-h,h,on,pn.k,now,pn.k||1,wind[0]/gust);X.globalAlpha=1;if(hole.hid){hole.hid=0;X.restore()}}
 // ================= The course: nine seaside holes =================
 // Each hole is drawn on its own map: x across, z up the hole from the tee, in yards (turned to metres when it is built). Heights are metres above the sea.
@@ -902,7 +919,7 @@ const GLN=`uniform vec4 fr,cam,m;uniform vec3 v;`,GLV=`vec4 put(vec2 p,float y,v
 function initC(){if(C3.c)return;const c=C3.c=mk(4,4),g=c.getContext('webgl2',{alpha:true,antialias:!mem.lite,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!g)return;
   try{const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,'#version 300 es\n'+(mem.lite?'#define LITE\n':'')+s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},prog=(a,b,at,un)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,a));g.attachShader(p,sh(g.FRAGMENT_SHADER,b));at.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const U={};for(const n of un.split(' '))U[n]=g.getUniformLocation(p,n);return{p,U}};
     C3.land=prog(`in vec3 p;out vec2 w;out float ht;out vec2 vq;${GLN}${GLV}
-void main(){w=p.xz;ht=p.y;if(m.w>0.){vq=vec2(0.,200.);gl_Position=vec4((p.x-m.x)*m.z*2./v.x,1.-2.*(v.z-(p.z-m.y)*m.z)/v.y,-p.y*.005,1.);return;}gl_Position=put(p.xz,p.y,vec2(0.));}`,`precision highp float;in vec2 w;in float ht;in vec2 vq;uniform sampler2D S,F,M,N,Q;uniform float map,sun;uniform vec4 fr,box,far,sh;uniform vec2 sw;out vec4 o;
+void main(){w=p.xz;ht=p.y;if(m.w>0.){vq=vec2(0.,200.);gl_Position=vec4((p.x-m.x)*m.z*2./v.x,1.-2.*(v.z-(p.z-m.y)*m.z)/v.y,-p.y*.005,1.);return;}gl_Position=put(p.xz,p.y,vec2(0.));}`,`precision highp float;in vec2 w;in float ht;in vec2 vq;uniform sampler2D S,F,M,N,Q;uniform float map,sun;uniform vec4 fr,box,far,sh,cp,ps,cam;uniform vec2 sw,pnw;out vec4 o;
 float e(float x){float f=max(fwidth(x)*.8,.012);return smoothstep(-f,f,x);}
 float stripe(float p){return mix(.5,smoothstep(-.5,.5,sin(p)),1.-smoothstep(.7,2.2,fwidth(p)));}
 #ifdef LITE
@@ -960,11 +977,19 @@ if(wt>.0){vec4 W1=texture(N,vw*vec2(.0105,.041))-.5,W2=texture(N,vw*vec2(.031,.1
 vec3 a=mix(vec3(.085,.290,.335),vec3(.270,.440,.450),smoothstep(60.,700.,dd));a=mix(a,vec3(.185,.470,.455),smoothstep(-17.,-1.,sea+W1.g*9.));a*=1.+wv*.50;a=mix(a,vec3(.960,.780,.580),map>.5?0.:smoothstep(150.,1700.,dd)*.80);
 if(map<.5){float an=vq.x/max(dd,1.)-sun,st=exp(-an*an*34.);a+=vec3(1.,.78,.46)*st*(.16+smoothstep(.10,.42,W2.g*.7+W1.b*.7+W2.b*.3)*1.15)*smoothstep(14.,160.,dd);}
 float fo=smoothstep(-4.2,-.1,sea+W2.a*2.6)*smoothstep(-.12,.34,W2.b+W1.a*.7+B.r*.25)+smoothstep(-.95,-.1,sea+W2.g*1.1)*.8;a=mix(a,vec3(.965,.950,.900),clamp(fo,0.,1.)*.86);c=mix(c,a,wt);}
+// the flagstick's shadow, cast the same way as the trees', lying on the land
+if(pnw.y>0.){vec2 pa=vq-ps.xy;float hh=clamp(dot(pa,ps.zw)/dot(ps.zw,ps.zw),0.,1.),dw=length(pa-ps.zw*hh),gw=max(length(vec2(dFdx(dw),dFdy(dw))),1e-5),hp=max(pnw.x/gw,.75);c=mix(c,vec3(.070,.190,.160),pnw.y*(1.-smoothstep(hp-.55,hp+.55,dw/gw))*(1.-.45*hh));}
+// the hole: a real cup sunk into the green. Each sight line is followed down to the liner wall or the floor, so you see more of the inside the higher you stand
+if(cp.w>0.){vec2 q=(vq-cp.xy)*cp.z;float k=length(q);if(k<3.){float gk=max(length(vec2(dFdx(k),dFdy(k))),1e-4),dp=(k-1.)/gk,rw=max(.11/gk,1.25);
+c*=1.-.13*(1.-smoothstep(rw,rw+.4/gk,dp));c=mix(vec3(1.,.995,.955),c,smoothstep(rw-.55,rw+.55,dp));
+if(dp<.6){vec3 rd=normalize(vec3(vq.x,-max(cam.z-(ht-cam.w),.3),vq.y));vec2 dq=rd.xz*cp.z;float A=max(dot(dq,dq),1e-6),Bq=dot(q,dq),t=(-Bq+sqrt(max(Bq*Bq-A*(dot(q,q)-1.),0.)))/A,dep=-rd.y*t;vec2 wn=q+dq*t;
+float li=.60+.40*dot(-wn,vec2(-.80,.60)),D0=.20;vec3 hc=dep>D0?vec3(.030,.045,.038):dep<.034?vec3(.150,.125,.075)*(.65+.35*li):vec3(.955,.945,.885)*li*(1.-.62*dep/D0);
+hc=mix(hc,vec3(.060,.110,.090),cp.w-1.);c=mix(hc,c,smoothstep(-.55,.55,dp));}}}
 // the ball's shadow lies on the land itself, so it bends over slopes and hides behind ridges with the ground it falls on
 if(sw.x>0.){vec2 q=(vq-sh.xy)*sh.zw;float kq=dot(q,q);if(kq<1.)c=mix(c,vec3(.070,.190,.160),sw.x*(1.-smoothstep(sw.y,1.,kq)));}
 if(map<.5)c=mix(c,vec3(.930,.745,.570),(1.-exp(-pow(max(dd-120.,0.)/900.,1.25)))*.75);
 o=vec4(clamp(c,0.,1.),1.);}
-#endif`,['p'],'fr cam m v S F M N Q map sun box far sh sw');
+#endif`,['p'],'fr cam m v S F M N Q map sun box far sh sw cp ps pnw');
     C3.tree=prog(`in vec2 c;in vec4 a;in vec2 b;uniform vec4 R[10];uniform float nr;out vec2 uv;out vec2 vq;out float fd;out float hz;${GLN}${GLV}
 void main(){vec4 r=R[int(b.x)];float h=a.w;gl_Position=put(a.xz,a.y,vec2(c.x*h*b.y,(c.y-.012)*h));uv=vec2(r.x+(c.x+.5)*r.z,r.y+(1.-c.y)*r.w);fd=clamp((vq.y-nr)/(nr*.6),0.,1.);hz=m.w>0.?-1.:gl_Position.y/gl_Position.w-.28;}`,`precision mediump float;in vec2 uv;in vec2 vq;in float fd;in float hz;uniform sampler2D T;out vec4 o;void main(){vec4 t=texture(T,uv);float h=(1.-exp(-pow(max(vq.y-60.,0.)/520.,1.15)))*.62;t.rgb=mix(t.rgb,vec3(.900,.690,.500)*t.a,h);if(hz>0.)t.rgb=mix(t.rgb,vec3(1.,.76,.50)*t.a,.69*exp(-hz*11.)*smoothstep(60.,170.,vq.y));o=t*fd;if(o.a<.02)discard;}`,['c','a','b'],'fr cam m v R nr T');
     // the ball: a lit sphere drawn in the scene and depth-tested against the land, so dunes and ridges hide it
@@ -997,6 +1022,9 @@ function drawC(){if(!C3.ok){initC();if(!C3.ok)return;loadC();sortC()}const M=map
   const mv=ky!=C3.key&&!M;if(ky!=C3.key||C3.soft){const q=mem.lite?mv&&C3.key?mem.lq||.7:1:mv&&C3.key?Math.min(D,Math.max(1,D*.7)):D,w=Math.round(W*q),h=Math.round(H*q);C3.soft=mv&&q<D;if(C3.c.width!=w||C3.c.height!=h){C3.c.width=w;C3.c.height=h}C3.key=ky;g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     const set=U=>{g.uniform4f(U.fr,fr.x,fr.z,fr.c,fr.s);g.uniform4f(U.cam,cam.x,cam.z,CH+CY,hole.y0||0);if(M){g.uniform4f(U.m,M.x,M.z,M.s,1);g.uniform3f(U.v,W,H,M.y)}else{g.uniform4f(U.m,0,0,0,0);g.uniform3f(U.v,W,H,0)}};
     let{p,U}=C3.land;g.useProgram(p);set(U);['S','F','M','N','Q'].forEach((n,i)=>g.uniform1i(U[n],i));for(const[n,u]of[['S',0],['F',1],['M',2],['Q',4]]){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,C3.T[n])}g.uniform1f(U.map,M?1:0);g.uniform1f(U.sun,(W*.74-W/2-clamp(cam.x*1.4,-120,120))/(H*.95));g.uniform4f(U.box,...C3.bx);g.uniform4f(U.far,K.Q.x0-4,K.Q.z0-4,K.Q.nx*8,K.Q.nz*8);if(B&&B.sA>0){g.uniform4f(U.sh,B.x-cam.x,B.z-cam.z,1/B.srx,1/B.srz);g.uniform2f(U.sw,B.sA,B.sS)}else g.uniform2f(U.sw,0,0);
+    // the cup and the flagstick's shadow are part of the land in full graphics
+    {C3.cupOn=C3.psOn=0;g.uniform4f(U.cp,0,0,1,0);g.uniform2f(U.pnw,1,0);if(!M&&!mem.lite&&hole&&hole.pin){const v=pinV(),pp=P(v[0],gv(v[0],v[1]),v[1]);if(pp){if(pp[3]<=70){const cr=Math.max(.118,2.5/pp[2]),ryp=cr*pp[2]*Math.max(.05,(CH+CY-gv(v[0],v[1]))/pp[3]);g.uniform4f(U.cp,v[0]-cam.x,v[1]-cam.z,1/cr,1+clamp((3.2-ryp)/2,0,1));C3.cupOn=1}
+      const ph=Math.max(34,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*pp[2]);if(pp[3]>=2.5&&ph<=H&&!cap){const L=1.25*ph/pp[2],dx=-.826*L,dz=-.563*L;g.uniform4f(U.ps,v[0]-cam.x,v[1]-cam.z,dx*fr.c-dz*fr.s,dx*fr.s+dz*fr.c);g.uniform2f(U.pnw,Math.max(1.6,ph*.022)/2/pp[2],.40);C3.psOn=1}}}}
     g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(C3.vl);g.drawElements(g.TRIANGLES,C3.n,g.UNSIGNED_INT,0);
     if(!M&&C3.nt){({p,U}=C3.tree);g.useProgram(p);set(U);g.uniform1i(U.T,5);g.uniform1f(U.nr,CB*(CB<30?.5:.42));g.uniform4fv(U.R,SPR.flatMap(r=>r.slice(0,4)).concat(Array(40).fill(0)).slice(0,40));g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,C3.nt);g.depthMask(true)}
     if(B){({p,U}=C3.ball);g.useProgram(p);set(U);g.uniform4f(U.b,B.x,B.y,B.z,B.r);g.uniform4f(U.e,B.bias,B.rot,B.n,h/H);g.uniform4f(U.hz,0,0,0,B.lo);g.enable(g.BLEND);g.depthMask(false);g.bindVertexArray(C3.vt);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.depthMask(true)}g.bindVertexArray(null)}
@@ -1793,7 +1821,7 @@ function draw(now){
   if(st=='down')held+=dt;
   let bp=null;if(shot)bp=st=='fly'?shot.pts[Math.min(shot.pts.length-1,Math.floor(ft*120))]:shot.pts.at(-1);
   let gx=0,gz=-CB;if(shot&&!calm){if(CB<40){gx=bp[0]*.75;gz=-CB+Math.max(0,bp[2])*(shot.putt?.6:.8);gz=Math.min(gz,bp[2]-(bp[1]-CY-CH)*3.9)}else if(st=='down'||ft>.8){gx=bp[0]*.9;gz=Math.min(Math.max(-CB,bp[2]-(hole?52:66)),bp[2]-(bp[1]-CY-14)*3.9)}}
-  let gy=null;if(shot&&shot.ap)[gx,gz,gy]=swoop(bp,gx,gz,rideC(bp,cam.x,cam.z));
+  let gy=null;const TV=shot&&bp&&tvCam(bp,dt);if(TV)[gx,gz,gy]=TV;else if(shot&&shot.ap)[gx,gz,gy]=swoop(bp,gx,gz,rideC(bp,cam.x,cam.z));
   if(shot&&shot.putt&&hole&&!calm)[gx,gz,gy]=creep(bp,gx,gz);
   const e=1-Math.exp(-dt*spd*(shot?shot.ap?2.6+2.2*shot.az:2.6:5));cam.x+=(gx-cam.x)*e;cam.z+=(gz-cam.z)*e;if(mem.lite){if(Math.abs(gx-cam.x)<.03)cam.x=gx;if(Math.abs(gz-cam.z)<.04)cam.z=gz}if(hole&&hole.co)CY+=((shot&&!calm&&(CB<40||st=='down'||ft>.8)?gy!=null?gy:rideC(bp,cam.x,cam.z):0)-CY)*(1-Math.exp(-dt*spd*3.4));shake*=Math.exp(-dt*14);
   X.setTransform(D,0,0,D,0,Math.sin(now*.09)*shake*D);const hy=H*.36;let g;
