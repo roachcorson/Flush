@@ -1056,7 +1056,7 @@ const COURSE='Seaside, bi',riseTo=p=>(HK(p.x,p.z)-HK(hole.x,hole.z))/YD,MAXN=10;
 function newRound(){const r=mem.cn||0;mem.co={i:0,sc:[],st:[],pin:NINE.map((_,i)=>(r*3+i*5+i*i)%4),at:null};save()}
 function enterCourse(){day=null;wkOn=false;initC();if(!C3.ok){$('big').textContent='No 3D';$('side').textContent='The nine holes need 3D graphics, and this browser has them switched off.';return}test=null;$('call').hidden=true;$('mode').setAttribute('aria-pressed',false);if(!mem.co||mem.co.i>8||mem.co.end)newRound();goHole(mem.co.i)}
 function goHole(i){const k=buildHole(i);loadC();hole={co:true,i,par:k.d.par,x:0,z:0,strokes:0,pin:k.pins[rd().pin[i]],done:false,y0:0,tgt:null,pct:0,lie:'tee',on:0,stat:{f:0,g:0,p:0}};hole.marks=[];const a=rd().at;if(a&&a.i==i)Object.assign(hole,{x:a.x,z:a.z,strokes:a.n,on:a.on,stat:a.s});
-  cl='iron';ty='';$('flag').hidden=false;$('flag').textContent='Map';$('mode').textContent='Card';$('sc9').hidden=true;blow();hole.lie=surfC(hole.x,hole.z);hole.tgt=autoTgt();openHoleMap()}
+  cl='iron';ty='';$('flag').hidden=false;$('flag').textContent='Aerial';$('mode').textContent='Card';$('sc9').hidden=true;blow();hole.lie=surfC(hole.x,hole.z);hole.tgt=autoTgt();openHoleMap()}
 // the power that lands it at the aim point, hill included (still air, clean lie)
 function air(C,l,dy){const s=impact(l,0,IDEAL,0,1,1,C),q=.5*1.2*Math.PI*.02135**2/.0459,dt=1/90;let u=s.speed*Math.cos(s.launch*R),v=s.speed*Math.sin(s.launch*R),x=0,y=0,w=s.spin,px=0,py=0;for(let t=0;t<14;t+=dt){const V=Math.hypot(u,v)||1e-6,S=.02135*w/V,Cd=.225+.23*S,Cl=Math.min(.3,.06+.95*S);const a=q*V*(-Cd*u-Cl*v),b=q*V*(-Cd*v+Cl*u)-9.81;u+=a*dt;v+=b*dt;w*=1-.04*dt;px=x;py=y;x+=u*dt;y+=v*dt;if(v<0&&y<=dy)return py<dy?0:px+(x-px)*(py-dy)/((py-y)||1)}return x}
 let needK='',needV=0;function need(){const p=goalP(),d=goalD(),dy=ht(p.x,p.z)-hole.y0,k=[cc(),ty=='_c'?mem.traj:0,d.toFixed(1),dy.toFixed(1)].join();if(k!=needK){needK=k;const C=CL[cc()];let a=.03,b=1.16;if(air(C,b,dy)<d)needV=9;else{for(let i=0;i<14;i++){const m=(a+b)/2;air(C,m,dy)<d?a=m:b=m}needV=(a+b)/2}}return needV}
@@ -1072,7 +1072,7 @@ function setShotC(keep){trail=null;CY=0;const l=hole.lie=surfC(hole.x,hole.z);ho
   ty='';pickClub();const G=toGo();if(CHIP[cl]&&hole.strokes&&G/YD<=27&&l!='sand'){cl='wedge';ty='_c'}setClub();sortC();trans=calm?0:1;
   const first=!hole.strokes,up=riseTo(p),y=Math.round(goalD()/YD),pl=cl!='putter'&&need()<1.1?Math.round(reach(need())):Math.round(y+up),hd=Math.abs(up)>=1.5&&cl!='putter'?`${hole.tgt?'':'Flag is '}${Math.round(Math.abs(up))} yd ${up>0?'up':'down'}${mem.diff<1.4?', plays '+pl:''}`:'';
   $('big').innerHTML=dist(G).replace(/ (\w+)/,'<small> $1</small>');let t=first?`${day?'Hole of the Day':(hole.i?'':(wkOn?'Weekly challenge':COURSE)+'. ')+'Hole '+(hole.i+1)}, ${K.d.n}. Par ${hole.par}`:`Shot ${hole.strokes+1}, ${l=='green'?'on the green':'from the '+LIE[l]}`;if(hole.tgt)t+=`. Aiming ${y} yd out`+(hd?', '+hd:'');else if(hd)t+='. '+hd;if(cl=='putter')t+='. '+readPutt(G);$('side').textContent=t;
-  const bk=l=='sand'&&bkC(hole.x,hole.z);$('tip').textContent=cl=='putter'?'The red arrow is the pace for a flat putt. Beads run downhill, and steeper lines turn yellow, then red. Squares are 3 ft. Drag on the green to aim.':bk&&bk.deep?`Steep face ahead. A wedge or a Mcflopper clears the lip. This lie takes about ${Math.round(hole.pct*100)}% off.`:lieTip()||'The red arrow allows for the hill, but not the wind. Drag on the grass to aim, or tap Map to pick a spot.';
+  const bk=l=='sand'&&bkC(hole.x,hole.z);$('tip').textContent=cl=='putter'?'The red arrow is the pace for a flat putt. Beads run downhill, and steeper lines turn yellow, then red. Squares are 3 ft. Drag on the green to aim.':bk&&bk.deep?`Steep face ahead. A wedge or a Mcflopper clears the lip. This lie takes about ${Math.round(hole.pct*100)}% off.`:lieTip()||'The red arrow allows for the hill, but not the wind. Drag on the grass to aim, or tap Aerial to pick a spot.';
   $('gs').innerHTML=$('card').innerHTML='';const k=cl=='putter'?'putt':l=='sand'?'sand':hole.lean?'slope'+hole.lean.w[0]:hole.pct?'lie':'hill';told[k]=(told[k]||0)+1;$('panel').classList.toggle('off',told[k]>2);
   if(!hole.done){const c=rd();c.at=hole.strokes?{i:hole.i,x:hole.x,z:hole.z,n:hole.strokes,on:hole.on,s:hole.stat}:null;if(day&&!day.free)mem.dy.at=c.at;save()}}
 // after a penalty: back along the line of flight to the last playable, level ground
@@ -1086,7 +1086,7 @@ function endShotC(){st='down';held=0;const s=shot,S=hole.stat,n0=hole.strokes;le
   if(s.holed||hole.done){hole.done=true;const n=hole.strokes,c=rd();if(s.holed){const yell=cheer();$('big').textContent=yell;flash(sName(n,hole.par),yell?1100:250);$('side').textContent=`${n} on a par ${hole.par}`}else{$('big').textContent='10';$('side').textContent=msg}
     if(day)dayDone(n);else{c.sc[hole.i]=n;c.st[hole.i]=S;c.i=hole.i+1;c.at=null;const T=c.sc.reduce((a,b)=>a+b,0);if(c.i>8&&wkOn)wkDone(T,c);else if(c.i>8){mem.cn=(mem.cn||0)+1;hole.best=!mem.cb||T<mem.cb;if(hole.best)mem.cb=T;mem.cr=(mem.cr||[]).concat([T]).slice(-20)}save()}}
   else{$('big').innerHTML=s.putt?Math.round(s.total*3)+'<small> ft</small>':Math.round(s.total)+'<small> yd</small>';$('side').textContent=s.putt?msg:shape(s)+'. '+msg;rd().at={i:hole.i,x:hole.x,z:hole.z,n:hole.strokes,on:hole.on,s:S};if(day&&!day.free)mem.dy.at=rd().at;save()}
-  $('tip').textContent=hole.done?'Tap anywhere for the scorecard.':s.putt?(s.pace>1.04?'Quick stroke, so it ran out harder than you pulled it.':s.pace<.96?'Slow stroke, so it came up short of your pull.':Math.abs(s.path)>.7?'You pushed the stroke '+(s.path>0?'right':'left')+' of your aim.':'Good stroke. The rest was the read.'):(s.wet||s.ob)&&(s.flush||Math.abs(s.err)<1.5)?'Well struck, wrong line. Tap Map to see the carry.':tip(s);
+  $('tip').textContent=hole.done?'Tap anywhere for the scorecard.':s.putt?(s.pace>1.04?'Quick stroke, so it ran out harder than you pulled it.':s.pace<.96?'Slow stroke, so it came up short of your pull.':Math.abs(s.path)>.7?'You pushed the stroke '+(s.path>0?'right':'left')+' of your aim.':'Good stroke. The rest was the read.'):(s.wet||s.ob)&&(s.flush||Math.abs(s.err)<1.5)?'Well struck, wrong line. Tap Aerial to see the carry.':tip(s);
   const row=(n,v,t,c='')=>`<div class="g"><span>${n}</span><i${c}><b style="left:${clamp(50+v*12,3,97)}%"></b></i><span>${t}</span></div>`,hl=Math.abs(s.heel)<.02?'centre':s.heel>0?'heel':'toe';
   $('gs').innerHTML=(s.putt?row('Line',s.path/.6,Math.abs(s.path)<.3?'straight':Math.abs(s.path).toFixed(1)+'° '+(s.path>0?'right':'left'))+timing(s)+row('Strike',s.heel*mem.hand/.06,hl):tmGs(s));if(!s.putt){const t=hole.aimed,c=mkCard(s.holed?0:t?99:toGo()/YD,s,null);if(t){c.left=toGo()/YD;c.sc=s.wet||s.ob?0:Math.round(clamp(106-t*2.6,0,100))}showCard(c)}$('panel').classList.remove('off')}
 // the scorecard
@@ -1302,7 +1302,11 @@ function pracSet(on,quiet){prac=on;pf=trail=null;if(!swing)club={x:0,y:0};
 $('prac').onclick=()=>{if(st=='fly'||swing||map||!$('sc9').hidden||test&&test.done||hole&&hole.done)return;audio();if(st=='down'){next();cam={x:0,z:-CB}}shut();$('set').hidden=true;$('opt').setAttribute('aria-expanded',false);pracSet(!prac)};
 pracUI();
 // once a frame: leave practice when the hole, spot or game changes, run the follow-through, show or hide the button
-function pracTick(dt){if(prac){const c=pracCtx();if(map||st!='ready'||c.some((v,i)=>v!==pwas.ctx[i]))pracSet(false,1)}
+const viewOk=()=>!!(hole&&hole.co)&&st!='fly'&&!swing&&$('sc9').hidden&&!hole.done;
+$('vg').onclick=()=>{if(!(hole&&hole.co)||!map)return;audio();playC()};
+$('vm').onclick=()=>{if(map||!viewOk())return;audio();openHoleMap()};
+let viewK='';function viewTick(){const c=!!(hole&&hole.co),m=!!map,o=c&&(st=='fly'||!!swing||!$('sc9').hidden||!!hole.done),k=[c,m,o].join();if(k==viewK)return;viewK=k;$('view').hidden=!c;$('flag').style.display=c?'none':'';$('view').classList.toggle('off',o);$('vg').classList.toggle('on',!m);$('vm').classList.toggle('on',m);$('vg').setAttribute('aria-pressed',!m);$('vm').setAttribute('aria-pressed',m)}
+function pracTick(dt){viewTick();if(prac){const c=pracCtx();if(map||st!='ready'||c.some((v,i)=>v!==pwas.ctx[i]))pracSet(false,1)}
   if(pf&&(pf.t+=dt)>.42&&!pf.k){pf.k=1;if(!swing)club={x:0,y:0}}
   $('prac').classList.toggle('off',st=='fly'||!!swing||!!map||!$('sc9').hidden||!!(hole&&hole.done||test&&test.done))}
 // a club moving through air, and a brush of the grass
@@ -1460,9 +1464,9 @@ let tabK='';function tabTick(){const t=cl!='putter'&&easy()&&st!='fly'?swingTxt(
   await hurry(2200);await landed(9000);pop(box('read'),$('side').textContent||'A fade.','dn');await sleep(2200);unpop();hush();
   // 4. a hole: the map first, then play it out
   if(window.WebGLRenderingContext){await menu('nine');await settle();
-   if(hole&&hole.co&&map){say('9 holes at Seaside, bi','Every hole starts on the map, so you can plan it before you hit.');await sleep(800);
+   if(hole&&hole.co&&map){say('9 holes at Seaside, bi','Every hole starts in the aerial view, so you can plan it before you hit.');await sleep(800);
     pop(box('mapui'),'The hole, its par, and the yardage to your aim point.','up');await sleep(2600);
-    pop(pt(W*.5,H*.42,30),'Tap anywhere on the map to move your aim.','dn');await sleep(2600);
+    pop(pt(W*.5,H*.42,30),'Tap anywhere on the aerial view to move your aim.','dn');await sleep(2600);
     light(box('mz'));pop(box('mz'),'Zoom in to read the slopes on the green.','dn');await sleep(1600);unpop();light(null);$('mz').click();await sleep(2400);$('mz').click();await sleep(900);
     $('here').click();await settle();setCl('dr');
     light(box('read'),4);say('Tee it up','Distance, par and how the hole plays. Downhill plays shorter.');await sleep(2800);light(null);
@@ -1871,8 +1875,7 @@ function draw(now){
     if(!hole||st=='ready'){X.strokeStyle=hole?'#fff8eac0':'#fff8ea77';X.lineWidth=2;X.beginPath();X.moveTo(0,18);X.lineTo(0,F*1.1);X.stroke()}
     const tr=swing?swing.p:trail;if(tr&&tr.length>1){X.lineJoin=X.lineCap='round';for(const[c,w]of[['#ffd98a30',9],['#ffe2a0d0',2.5]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();tr.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.stroke()}}
     if(st!='fly'&&st!='down'){X.save();const pt=hole&&cl=='putter';if(prac)X.globalAlpha=.38;X.translate(0,.9);X.scale(.76,.76);if(CB<20)X.scale(pt?.86:.85,pt?.86:.85);if(!pt)el(-8,7,13,4,'#0a241e77');g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}
-      if(hole&&hole.pct){const k=Math.max(-.5,(hole.pct-.1)*10);if(hole.lie=='sand'){X.fillStyle='#e9d3a2';X.beginPath();X.moveTo(-17,10);X.quadraticCurveTo(-9,5-k*5,0,7-k*5);X.quadraticCurveTo(9,5-k*5,17,10);X.quadraticCurveTo(0,17,-17,10);X.fill();X.strokeStyle='#b8935f';X.lineWidth=1;X.beginPath();X.moveTo(-12,6.5-k*3);X.quadraticCurveTo(0,9-k*6,12,6.5-k*3);X.stroke()}
-        else{X.lineCap='round';for(let i=0;i<26;i++){const x=-17+i*1.36,h=7+k*8+rnd(i+300)*5,b=(rnd(i+330)-.5)*7;X.strokeStyle=['#3f7433','#6ba04a','#8fbf5f'][i%3];X.lineWidth=1.7;X.beginPath();X.moveTo(x,11);X.quadraticCurveTo(x+b*.3,11-h*.6,x+b,11-h);X.stroke()}}}X.restore()}
+X.restore()}
     const back=hole&&cl=='putter'?14:CB<20?21:23;let cx=club.x-(hole&&cl=='putter'?2:4)*mem.hand,cy=club.y;const fl=st=='fly'?ft:pf&&pf.t<.42?pf.t:-1;if(fl>=0){const u=Math.min(1,fl*5);cy=club.y-u*70;cx-=mem.hand*u*u*50}
     if(st!='down'&&fl<=.4){const A=fl>=0?clamp((.4-fl)*5,0,1):pf?clamp((pf.t-.42)*5,0,1):1,m=mem.hand,pt=hole&&cl=='putter',up=clamp(cy/F,0,1.2),z=(1+up*.5)*CK,ro=-up*(pt?.05:.3),y0=cy+back*CK;X.globalAlpha=A;
       const lift=pt?8:40;el(cx-12*up+(pt?0:2*m),y0+(pt?9:12)+lift*up,(pt?23:24)*z,6*z,`rgba(8,30,25,${.46-up*.2})`);
