@@ -285,3 +285,40 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{
 .ui2 #panel:has(#tip:empty) #tipx,.notips #tipx,.ui2 #panel.off #tipx{display:none}
 .notips #tip{display:none}
 .ui2 #tip{padding-right:64px}
+
+/* ---- launch-monitor readout (TrackMan style): four headline numbers, face and path from above, impact on the face, timing ---- */
+.ui2 #card{grid-template-columns:repeat(4,1fr)}
+.ui2 #card .sc{padding:0 4px 0 11px}
+.ui2 #card{position:relative}.ui2 #card em{position:absolute;z-index:1;bottom:-21px;right:9px;margin:0;padding:2px 6px;border-radius:4px;font-size:10.5px;line-height:1.1;background:#ffcf7d2e}
+.ui2 #card b{font-size:27px}
+.ui2 #card span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.ui2 .tmx{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 1px 0 var(--rule);margin-top:4px}
+.ui2 .tmp{padding:6px 7px 4px 11px;min-width:0}
+.ui2 .tmp+.tmp{box-shadow:inset 1px 0 0 var(--rule)}
+.ui2 .tmp p{margin:0;font:650 11px/1.1 Flush,sans-serif;font-stretch:84%;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.ui2 .tmp svg{display:block;width:100%;height:80px;margin:2px auto 1px}
+.ui2 .trow{display:flex;justify-content:space-between;gap:3px}
+.ui2 .tst{display:flex;flex-direction:column;min-width:0}
+.ui2 .tst span{font:600 10.5px/1.1 Flush,sans-serif;font-stretch:80%;color:var(--mute);white-space:nowrap}
+.ui2 .tst b{font:700 19px/1 Flush,sans-serif;font-stretch:80%;color:var(--cream);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+.ui2 .tst b i{font:600 11px Flush,sans-serif;font-stretch:80%;font-style:normal;color:var(--mute);margin-left:1px}
+.ui2 .tst em{font:500 10.5px/1.2 Flush,sans-serif;font-stretch:82%;font-style:normal;color:var(--mute);white-space:nowrap}
+.ui2 .ttm{grid-column:1/-1;padding:7px 13px 3px;box-shadow:inset 0 1px 0 var(--rule)}
+.ui2 .tth{display:flex;align-items:center;gap:9px}
+.ui2 .tth span{font:650 11px Flush,sans-serif;font-stretch:84%;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.ui2 .tth b{font:700 19px/1 Flush,sans-serif;font-stretch:80%;color:var(--cream);font-variant-numeric:tabular-nums}
+.ui2 .tth b i{font:600 11px Flush,sans-serif;font-style:normal;color:var(--mute);margin-left:2px}
+.ui2 .tth em{min-width:58px;text-align:right;font:680 15px/1 Flush,sans-serif;font-stretch:80%;font-style:normal;color:var(--cream)}
+.ui2 .tth em.ok{color:#a8dd8e}
+.ui2 .tbar{flex:1;display:block;position:relative;height:6px;margin:0 2px 8px;border-radius:3px;background:linear-gradient(90deg,#fff4e026 calc(50% - var(--b)),#8fd27a70 calc(50% - var(--b)) calc(50% + var(--b)),#fff4e026 calc(50% + var(--b)))}
+.ui2 .tbar::after{content:'';position:absolute;left:50%;top:-2px;width:1px;height:10px;background:#fff4e0aa}
+.ui2 .tbar u{position:absolute;top:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff4e0}
+.ui2 .tbar b{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#ff5a4e;box-shadow:0 0 0 1px #15203f88}
+.ui2 .tbar q{position:absolute;top:8px;left:0;font:500 9.5px/1 Flush,sans-serif;font-stretch:82%;color:var(--mute)}.ui2 .tbar q+q{left:auto;right:0}.ui2 .tbar q::before,.ui2 .tbar q::after{content:none}
+@media(max-height:660px){.ui2 .tmp svg{height:56px}.ui2 #card b{font-size:23px}}
+
+/* after the strike: the card sits at the bottom, clear of the ball, and the club / shot-type / practice buttons step aside */
+.ui2.hit #panel{position:fixed;left:12px;right:auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 24px));z-index:6;pointer-events:auto}
+.ui2.hit #panel:has(#card:empty):has(#gs:empty){display:none}
+.hit #ctl,.hit #prac,.hit #types,.hit #traj{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+#ctl,#prac{transition:opacity .25s}
