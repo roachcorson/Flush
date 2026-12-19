@@ -1,10 +1,10 @@
 from shot import *
 def f(g,er):
   X=lambda s:g.evaluate("__c.xx(%r)"%s)
-  g.wait_for_timeout(2500);g.click('#play');g.click('#go [data-g=nine]');g.wait_for_timeout(2500)
+  g.wait_for_timeout(2500);g.click('#menu');g.click('#sheet [data-s=home]');g.click('#home [data-h=nine]');g.wait_for_timeout(2500)
   X("mapZoom(4,W*.5,H*.78)");g.wait_for_timeout(800);g.screenshot(path='/tmp/t0.png')
   X("map.v=null;mzUI()");g.click('#here');g.wait_for_timeout(1500)
-  g.click('#opt');g.wait_for_timeout(300);g.click('#lite [data-v=\"1\"]');g.click('#opt');g.wait_for_timeout(2500);g.screenshot(path='/tmp/t1.png')
+  g.click('#menu');g.click('#sheet [data-s=opt]');g.wait_for_timeout(300);g.click('#lite [data-v=\"1\"]');g.click('#menu');g.wait_for_timeout(2500);g.screenshot(path='/tmp/t1.png')
 run(f,412,800,2.625,True)
 im=[Image.open(f'/tmp/t{i}.png') for i in range(2)]
 S=Image.new('RGB',(2*540,1050))

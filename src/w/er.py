@@ -3,7 +3,7 @@ def f(g,er):
   E=g.evaluate;C=lambda:g.inner_text('#sc9').replace('\n',' ').replace('\t',' ');n=[0]
   M=lambda:E("(()=>{const m=JSON.parse(localStorage.flush);return JSON.stringify([m.co.i,m.co.sc,m.co.end,m.cb,m.cn,m.cr])})()")
   def s():g.wait_for_timeout(300);g.screenshot(path=f'e{n[0]}.png');n[0]+=1
-  def nine():g.click('#play');g.click('#go [data-g=nine]');g.wait_for_timeout(900);g.click('#here');g.wait_for_timeout(900)
+  def nine():g.click('#menu');g.click('#sheet [data-s=home]');g.click('#home [data-h=nine]');g.wait_for_timeout(900);g.click('#here');g.wait_for_timeout(900)
   def hole():
     E("__c.fin(4)");g.wait_for_timeout(400);E("__c.sink()");g.wait_for_timeout(300);E("__c.skip()");g.wait_for_timeout(1400);g.mouse.click(195,600);g.wait_for_timeout(500)
   E("__c.gfx(1)");nine();g.click('#mode');print('fresh',C()[-60:]);g.click('#sc9 [data-a=go]');g.wait_for_timeout(700)

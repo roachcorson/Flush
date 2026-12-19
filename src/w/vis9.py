@@ -21,7 +21,7 @@ def f(g,er):
     if X("st")=='down':break
   g.wait_for_timeout(2500);sh('night_card')
   X("st=='down'&&next()");g.wait_for_timeout(1500)
-  g.click('#play');g.click('#go [data-g=short]');g.wait_for_timeout(2500);sh('night_lab')
+  g.click('#menu');g.click('#sheet [data-s=home]');g.click('#home [data-h=short]');g.wait_for_timeout(2500);sh('night_lab')
   X("(()=>{closeMap();hole.x=-23.5;hole.z=13;hole.pin=PP[0];playSpot()})()");g.wait_for_timeout(2200);sh('night_lab_chip')
   X("(()=>{hole.x=hole.pin.x+1.5;hole.z=hole.pin.z-3;setShotC&&0;playSpot()})()");g.wait_for_timeout(2200);sh('night_lab_putt')
 run(f,412,800,2,True)
