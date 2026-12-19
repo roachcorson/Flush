@@ -584,4 +584,11 @@ sub("g.setLineDash([6,5]);g.strokeRect(14,14,322,212);\n  if(label){","g.setLine
 sub("X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke()}for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}","X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke()}if(hole.pr){X.fillStyle='#4e321e';X.fillRect(p[0]-w/2,p[1]-h,w,h);X.fillStyle='#2f1e12';X.fillRect(p[0]+w*.12,p[1]-h,w*.38,h);X.fillStyle='#7a5536';X.fillRect(p[0]-w/2,p[1]-h,w*.22,h)}else for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}")
 sub("if(!gust)limp(p[0],p[1]-h,h,on,pn.k,now,pn.k||1);else blown(p[0],p[1]-h,h,on,pn.k,now,pn.k||1,wind[0]/gust);","{const fo=hole.pr?'L':on,lb=hole.pr?'':pn.k;if(!gust||hole.pr&&mem.lite)limp(p[0],p[1]-h,h,fo,lb,now,pn.k||1);else blown(p[0],p[1]-h,h,fo,lb,now,pn.k||1,wind[0]/gust)}if(hole.pr){X.fillStyle='#1f2626';X.beginPath();X.ellipse(p[0],p[1]-h,Math.max(1.3,w*.85),Math.max(1,w*.6),0,0,7);X.fill()}")
 sub("const h=Math.max(on?34:22,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*p[2]),w=Math.max(1.6,h*.022);","const h=Math.max(on?34:22,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*p[2])*(hole.pr?.72:1),w=Math.max(1.6,h*(hole.pr?.028:.022));")
+# captions after a shot that earned one (quip.js), with an Options switch
+sub('<p>Tips</p><div id="tips"><button data-v="1">On</button><button data-v="0">Off</button></div>','<p>Tips</p><div id="tips"><button data-v="1">On</button><button data-v="0">Off</button></div>\n<p>Captions</p><div id="qset"><button data-v="1">On</button><button data-v="0">Off</button></div>')
+sub("function finish(){",rd('quip.js')+"function finish(){")
+sub("function holeShot(len,ang,ms,off){\n  if(!hole.strokes)","function holeShot(len,ang,ms,off){\n  QD0=toGo()/YD;if(!hole.strokes)")
+sub("$('side').textContent=l;$('tip').textContent=test&&test.done","quip(shot,d,Math.hypot(f.x,f.y));$('side').textContent=l;$('tip').textContent=test&&test.done")
+sub("$('panel').classList.remove('off')}\nfunction blip(","quip(s,s.holed?0:toGo()/YD,QD0);$('panel').classList.remove('off')}\nfunction blip(")
+sub("showCard(c)}$('panel').classList.remove('off')}\n// the scorecard","showCard(c)}quip(s,s.holed?0:toGo()/YD,QD0);$('panel').classList.remove('off')}\n// the scorecard")
 open('/home/claude/w/index.html','w').write(s);print('ok',len(s))
