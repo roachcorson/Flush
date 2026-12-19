@@ -571,4 +571,11 @@ sub(".ui2 #view svg{width:27px;height:21px;flex:none}",".ui2 #view svg{width:30p
 # The Lab says Aerial like the course
 sub("$('flag').textContent='Map';$('mode')","$('flag').textContent='Aerial';$('mode')")
 sub("Pick any spot on the map.');pop(pt(W*.5,H*.45,40)","Pick any spot from the aerial view.');pop(pt(W*.5,H*.45,40)")
+# fine-dimple ball on the range and in The Lab (full graphics); the course gets the same dimples in its own 3D scene (gl.js)
+sub("function ballC(bp,N){",rd('dimple.js')+"function ballC(bp,N){")
+sub("el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}}","if(mem.lite||r<3.2){el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}else{const run=Math.hypot(bp[0],bp[2]);dimDraw(p[0],p[1]-r*.6,r,shot.putt||bp[1]-gv(bp[0],bp[2])<.05?run*7:run*.9)}}}")
+# the dimpled ball also sits on the spin selector's slider (full graphics; Light keeps the plain one)
+sub("const trajUI=()=>{const t=mem.traj;","let KBs='';function knobBall(){const k=$('knob'),w=mem.lite?'l':'f';if(KBs==w)return;KBs=w;if(w=='l'){k.style.background=k.style.width=k.style.height=k.style.margin='';return}const b=dimBall(20,0,1);k.style.width=k.style.height='40px';k.style.margin='0 0 -20px -20px';k.style.background='url('+b.c.toDataURL()+') 50% 50%/'+b.s+'px '+b.s+'px no-repeat'}\nconst trajUI=()=>{knobBall();const t=mem.traj;")
+# the ball waiting on the tee (range, Lab and course): the dimpled ball in full graphics, the old painted one in Light
+sub("g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}","if(!dimLocal(0,-1,9,1)){"+"g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}"+"}")
 open('/home/claude/w/index.html','w').write(s);print('ok',len(s))

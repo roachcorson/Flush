@@ -631,7 +631,7 @@ function mapText(){const d=toGo(),g=grad(hole.x,hole.z),k=surfP(hole.x,hole.z);$
 function openMap(){if(!hole||!hole.pr)return;map={};shot=swing=trail=guide=null;aiming=null;hole.done=false;st='ready';ft=0;if(hole.start){hole.x=hole.start.x;hole.z=hole.start.z}
   for(const k of['bag','type','traj','lie','read','panel','mode','flag'])$(k).classList.add('gone');$('mapui').hidden=false;shut();mapText()}
 function playSpot(){map=hole.first=null;hole.start={x:hole.x,z:hole.z};hole.strokes=0;hole.done=false;hole.from=surfP(hole.x,hole.z);for(const k of['bag','type','traj','lie','read','panel','mode','flag'])$(k).classList.remove('gone');$('mapui').hidden=true;ready();setShot()}
-function enterPractice(){init3();test=null;$('call').hidden=true;hole={pr:true,x:-2.5,z:-6,y0:0,strokes:0,pin:PP[5],done:false};cl='wedge';ty='';blow();$('flag').hidden=false;$('flag').textContent='Map';$('mode').textContent='Same spot';$('mode').setAttribute('aria-pressed',false);openMap()}
+function enterPractice(){init3();test=null;$('call').hidden=true;hole={pr:true,x:-2.5,z:-6,y0:0,strokes:0,pin:PP[5],done:false};cl='wedge';ty='';blow();$('flag').hidden=false;$('flag').textContent='Aerial';$('mode').textContent='Same spot';$('mode').setAttribute('aria-pressed',false);openMap()}
 function mapTap(e,first){const M=mapView(),x=M.x+(e.clientX-W/2)/M.s,z=M.z+(M.y-e.clientY)/M.s;
   if(first){let b=null,bd=21;for(const p of PP){const px=W/2+(p.x-M.x)*M.s+7,py=M.y-(p.z-M.z)*M.s-19,d=Math.hypot(px-e.clientX,py-e.clientY);if(d<bd){bd=d;b=p}}if(b){hole.pin=b;map.drag=null;mapText();return}}
   map.drag=e.pointerId;hole.x=clamp(x,-35.5,35.5);hole.z=clamp(z,-10.5,71);mapText()}
@@ -666,6 +666,39 @@ function cup(x,z){const c=P(x,gv(x,z),z);if(!c||c[3]>70)return;const rx=Math.max
 // the tee furniture: two plain wooden blocks, and a weathered post sign with the hole and par on it
 // ---------- the ball as part of the 3D scene (full graphics on the course). Light graphics keeps the painted ball.
 const ballR=(p,bp)=>shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):Math.max(1.3,shot.tv&&shot.tv.on?Math.min(4.5,p[2]*.13):0,6.84*(1-.80*Math.sqrt(clamp(Math.hypot(bp[0],bp[2])/Math.max(1,Math.hypot(shot.pts.at(-1)[0],shot.pts.at(-1)[2])),0,1))));
+// ---------- the dimpled ball (full graphics): the spin meter, the ball on the tee, and the range and Lab ball. The course ball in flight is still the 3D scene's own (gl.js).
+// each dimple is a shallow bowl that tilts the surface; cached as a small picture per size and turn. hq = the geodesic ball; without it, the older spiral lattice (kept for reference).
+// the regular ball: a geodesic pattern (a subdivided icosahedron), so every dimple has the same neighbours all round bar twelve five-sided spots
+function dimGeo(f,ay,ax){const ph=(1+Math.sqrt(5))/2,V=[];for(const a of[-1,1])for(const b of[-ph,ph]){V.push([0,a,b],[a,b,0],[b,0,a])}const U=V.map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)}),ed=Math.min(...U.slice(1).map(v=>Math.hypot(v[0]-U[0][0],v[1]-U[0][1],v[2]-U[0][2]))),Fc=[];
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++){const d=(a,b)=>Math.hypot(U[a][0]-U[b][0],U[a][1]-U[b][1],U[a][2]-U[b][2]);if(Math.abs(d(i,j)-ed)<1e-6&&Math.abs(d(j,k)-ed)<1e-6&&Math.abs(d(i,k)-ed)<1e-6)Fc.push([i,j,k])}
+  const seen={},P=[],cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
+  for(const[a,b,c]of Fc)for(let i=0;i<=f;i++)for(let j=0;j<=f-i;j++){const w=[f-i-j,i,j];let p=[0,1,2].map(m=>(U[a][m]*w[0]+U[b][m]*w[1]+U[c][m]*w[2])/f);const l=Math.hypot(...p);p=p.map(x=>x/l);const key=p.map(x=>Math.round(x*1e4)).join();if(seen[key])continue;seen[key]=1;
+    // turn the whole pattern so the rows face the viewer the way a real ball is shown
+    let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];const y2=y*cx-z*sx,z2=y*sx+z*cx;P.push(x,y2,z2)}
+  return new Float32Array(P)}
+const dimLat=n=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){const z=1-(2*i+1)/n,q=Math.sqrt(1-z*z),f=i*2.399963229728653;a[i*3]=q*Math.cos(f);a[i*3+1]=z;a[i*3+2]=q*Math.sin(f)}return a},DIMC=dimLat(332),DIMH=dimGeo(6,0,1.0172),DIMS={},DIMK=[];
+function dimBall(r,rot,hq){
+  const LAT=hq?DIMH:DIMC,NC=LAT.length/3,R0=hq?.5*.1845:.098,rq=Math.max(3.5,Math.round(r*2)/2),tq=Math.round(((rot%6.2832+6.2832)%6.2832)/6.2832*24)%24,key=rq+'_'+tq+(hq?'h':'');let c=DIMS[key];if(c)return c;
+  const rr=rq*D,S=Math.ceil(rr*2)+4,h=S/2,cv2=document.createElement('canvas');cv2.width=cv2.height=S;const g2=cv2.getContext('2d'),im=g2.createImageData(S,S),px=im.data,
+    cs=Math.cos(tq/24*6.2832),sn=Math.sin(tq/24*6.2832),Lx=hq?-.10:.40,Ly=hq?.72:.62,Lz=hq?.68:.67,Ll=Math.hypot(Lx,Ly,Lz),lx=Lx/Ll,ly=Ly/Ll,lz=Lz/Ll,dm=clamp((rq-3.2)/3.3,0,1),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+    const x=(i+.5-h)/rr,y=-(j+.5-h)/rr,r2=x*x+y*y,a=clamp((1-Math.sqrt(r2))*rr+.5,0,1);if(a<=0)continue;
+    const z=Math.sqrt(Math.max(1-r2,0));let nx=x,ny=y,nz=z,ao=1;
+    // into the ball's own frame, find the nearest dimple centre, tilt the surface inside its bowl, and back out again
+    const py=y*cs-z*sn,pz=y*sn+z*cs;let bd=-2,bi=0;for(let k=0;k<NC;k++){const d=x*LAT[k*3]+py*LAT[k*3+1]+pz*LAT[k*3+2];if(d>bd){bd=d;bi=k}}
+    const t=Math.acos(Math.min(bd,1))/R0;if(t<1){const cx=LAT[bi*3],cy=LAT[bi*3+1],cz=LAT[bi*3+2];let ux=x-cx*bd,uy=py-cy*bd,uz=pz-cz*bd;const ul=Math.hypot(ux,uy,uz)+1e-5;ux/=ul;uy/=ul;uz/=ul;
+      const gg=(hq?.62:.55)*t*(1-sst(hq?.9:.72,1,t))*dm;let qx=x-gg*ux,qy=py-gg*uy,qz=pz-gg*uz;const ql=Math.hypot(qx,qy,qz);qx/=ql;qy/=ql;qz/=ql;nx=qx;ny=qy*cs+qz*sn;nz=-qy*sn+qz*cs;ao=1-(hq?.12:.07)*(1-t*t)*dm}
+    const big=sst(1.6,4.5,rq),lit=big?sst(-.45,.70,nx*lx+ny*ly+nz*lz)*big+.9*(1-big):.9,
+      // mirror of the light across the surface, towards the viewer: the small glints on the lit side
+      dn=nx*lx+ny*ly+nz*lz,rz=2*dn*nz-lz,sp=Math.pow(Math.max(rz,0),hq?40:28)*(hq?.10:.30)*dm,
+      edge=1-(hq?.22:.10)*sst(.72,1,r2)*big;
+    const s0=hq?[.46,.47,.49]:[.70,.675,.61],s1=hq?[.98,.98,.98]:[1,.992,.965];let cr=(s0[0]+(s1[0]-s0[0])*lit)*ao*edge+sp,cg=(s0[1]+(s1[1]-s0[1])*lit)*ao*edge+sp,cb=(s0[2]+(s1[2]-s0[2])*lit)*ao*edge+sp;
+    const o=(j*S+i)*4;px[o]=clamp(cr,0,1)*255;px[o+1]=clamp(cg,0,1)*255;px[o+2]=clamp(cb,0,1)*255;px[o+3]=a*255}
+  g2.putImageData(im,0,0);c={c:cv2,s:S/D};DIMS[key]=c;DIMK.push(key);if(DIMK.length>200)delete DIMS[DIMK.shift()];return c}
+// draws the ball centred on (x,y); the caller keeps the old painted ball for Light graphics and for tiny balls
+function dimDraw(x,y,r,rot){const b=dimBall(r,rot,1),k=r/Math.max(3.5,Math.round(r*2)/2);X.drawImage(b.c,x-b.s*k/2,y-b.s*k/2,b.s*k,b.s*k)}
+// the ball waiting on the tee is drawn inside the club's own scaled frame: work out its size on screen, then paint the sprite in that frame (returns 0 when the old painted ball should be used)
+function dimLocal(cx,cy,rl,hq){const T=X.getTransform(),sc=Math.hypot(T.a,T.b)/D,r=rl*sc;if(mem.lite||r<3.2)return 0;const b=dimBall(r,0,hq),k=r/Math.max(3.5,Math.round(r*2)/2),w=b.s*k/sc;X.drawImage(b.c,cx-w/2,cy-w/2,w,w);return 1}
 function ballC(bp,N){C3.ob=null;if(mem.lite||!C3.ok||!shot||!bp||map||(st=='down'&&(shot.holed||shot.wet)))return;const p=P(...bp);if(!p)return;
   const gy=gv(bp[0],bp[2]),hg=Math.max(0,bp[1]-gy),r=ballR(p,bp),d=p[3],f=p[2],cr=Math.max(1.5,CH+CY-gy),az=shot.az||0;
   // the land mesh is a touch coarser than the true ground, so a ball lying on it is tested a little toward the camera
@@ -1483,7 +1516,7 @@ let tabK='';function tabTick(){const t=cl!='putter'&&easy()&&st!='fly'?swingTxt(
     hush();await sleep(400)}
    // 5. The Lab: a hard one from the deep bunker
    await menu('short');await settle();
-   if(hole&&hole.pr){say('The Lab','A practice green with every kind of shot around it. Pick any spot on the map.');pop(pt(W*.5,H*.45,40),'Run-off, a back ledge, a grass hollow and two bunkers.','dn');await sleep(3400);unpop();
+   if(hole&&hole.pr){say('The Lab','A practice green with every kind of shot around it. Pick any spot from the aerial view.');pop(pt(W*.5,H*.45,40),'Run-off, a back ledge, a grass hollow and two bunkers.','dn');await sleep(3400);unpop();
     closeMap();hole.pin=PP[0];hole.x=-23.5;hole.z=13;playSpot();ty='_f';bagUI();await settle();
     say('A tough one','Deep bunker, short-sided, with the flag just over the lip.');await sleep(2200);
     light(box('type'));pop(box('type'),'The Mcflopper: open the face, pop it high, land it soft.','dn');await sleep(2800);unpop();light(null);
@@ -1760,7 +1793,8 @@ $('types').onclick=e=>{const b=e.target.closest('button');if(!b||st!='ready')ret
 const arc=t=>`<svg viewBox="0 0 36 24" width="32" height="22" aria-hidden="true"><path d="M1 22H35" stroke="currentColor" opacity=".35"/><path d="${ARC[t]}" fill="none" stroke="#ff7a52" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 // trajectory slider
 let peek=0;
-const trajUI=()=>{const t=mem.traj;$('knob').style.bottom=t*100+'%';$('tfill').style.height=t*100+'%';$('traj').setAttribute('aria-valuenow',Math.round(t*100));$('traj').setAttribute('aria-valuetext',t<.34?'Low, less spin, more roll':t>.66?'High, more spin, stops quickly':'Medium')};
+let KBs='';function knobBall(){const k=$('knob'),w=mem.lite?'l':'f';if(KBs==w)return;KBs=w;if(w=='l'){k.style.background=k.style.width=k.style.height=k.style.margin='';return}const b=dimBall(20,0,1);k.style.width=k.style.height='40px';k.style.margin='0 0 -20px -20px';k.style.background='url('+b.c.toDataURL()+') 50% 50%/'+b.s+'px '+b.s+'px no-repeat'}
+const trajUI=()=>{knobBall();const t=mem.traj;$('knob').style.bottom=t*100+'%';$('tfill').style.height=t*100+'%';$('traj').setAttribute('aria-valuenow',Math.round(t*100));$('traj').setAttribute('aria-valuetext',t<.34?'Low, less spin, more roll':t>.66?'High, more spin, stops quickly':'Medium')};
 const slide=t=>{setTraj(clamp(Math.round(t*50)/50,0,1));trajUI();gk='';guide=null;peek=performance.now()+1600};
 {const T=$('traj'),at=e=>{const b=$('trk').getBoundingClientRect();slide((b.bottom-e.clientY)/b.height)};let id=null;
 T.onpointerdown=e=>{if(st!='ready'||swing)return;id=e.pointerId;shut();audio();try{T.setPointerCapture(id)}catch(_){}at(e);e.preventDefault()};T.onpointermove=e=>{if(e.pointerId===id)at(e)};T.onpointerup=T.onpointercancel=e=>{if(e.pointerId===id){id=null;save();peek=performance.now()+1200}};
@@ -1874,7 +1908,7 @@ function draw(now){
     if(hole&&st=='ready'){X.strokeStyle='#0f2e2a66';X.lineWidth=6;X.lineCap='round';X.beginPath();X.moveTo(0,18);X.lineTo(0,F*1.1);X.stroke()}
     if(!hole||st=='ready'){X.strokeStyle=hole?'#fff8eac0':'#fff8ea77';X.lineWidth=2;X.beginPath();X.moveTo(0,18);X.lineTo(0,F*1.1);X.stroke()}
     const tr=swing?swing.p:trail;if(tr&&tr.length>1){X.lineJoin=X.lineCap='round';for(const[c,w]of[['#ffd98a30',9],['#ffe2a0d0',2.5]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();tr.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.stroke()}}
-    if(st!='fly'&&st!='down'){X.save();const pt=hole&&cl=='putter';if(prac)X.globalAlpha=.38;X.translate(0,.9);X.scale(.76,.76);if(CB<20)X.scale(pt?.86:.85,pt?.86:.85);if(!pt)el(-8,7,13,4,'#0a241e77');g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}
+    if(st!='fly'&&st!='down'){X.save();const pt=hole&&cl=='putter';if(prac)X.globalAlpha=.38;X.translate(0,.9);X.scale(.76,.76);if(CB<20)X.scale(pt?.86:.85,pt?.86:.85);if(!pt)el(-8,7,13,4,'#0a241e77');if(!dimLocal(0,-1,9,1)){g=X.createRadialGradient(3.5,-4.5,1,0,-1,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf3e2');g.addColorStop(1,'#b5ad9c');el(0,-1,9,9,g);X.fillStyle='#9a927f55';for(let i=0;i<19;i++){const a=i*2.4,r=1.85*Math.sqrt(i);X.beginPath();X.arc(Math.cos(a)*r,-1+Math.sin(a)*r,.75,0,7);X.fill()}}
 X.restore()}
     const back=hole&&cl=='putter'?14:CB<20?21:23;let cx=club.x-(hole&&cl=='putter'?2:4)*mem.hand,cy=club.y;const fl=st=='fly'?ft:pf&&pf.t<.42?pf.t:-1;if(fl>=0){const u=Math.min(1,fl*5);cy=club.y-u*70;cx-=mem.hand*u*u*50}
     if(st!='down'&&fl<=.4){const A=fl>=0?clamp((.4-fl)*5,0,1):pf?clamp((pf.t-.42)*5,0,1):1,m=mem.hand,pt=hole&&cl=='putter',up=clamp(cy/F,0,1.2),z=(1+up*.5)*CK,ro=-up*(pt?.05:.3),y0=cy+back*CK;X.globalAlpha=A;
@@ -1896,7 +1930,7 @@ X.restore()}
   if(shot){const n=st=='fly'?Math.min(shot.pts.length,Math.floor(ft*120)+1):shot.pts.length;X.lineCap=X.lineJoin='round';
     const TB=hole&&hole.co&&C3.ob,run=(from,c,w)=>{X.strokeStyle=c;X.lineWidth=w;X.beginPath();let pen=0;for(let i=from;i<n;i+=3){const p=P(...shot.pts[i]);if(!p||p[2]>H*.1){pen=0;continue}if(TB&&Math.hypot(p[0]-TB.sx,p[1]-TB.sy)<TB.r+.5)continue;pen?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);pen=1}X.stroke()};
     run(0,'#15203f38',3.6);run(0,'#fff8eae0',1.8);
-    const s=P(bp[0],gv(bp[0],bp[2]),bp[2]),p=P(...bp);if(p&&!(hole&&st=='down'&&(shot.holed||shot.wet))){if(TB)ballTop(H*.36,N);else{if(!shot.putt)el(s[0],s[1],Math.max(clamp(2.5-(p[3]-30)*.008,1.2,2.5),p[2]*(.18-.1*(shot.az||0))),Math.max(.6,p[2]*(.06-.03*(shot.az||0))),'#12302a88');const r=shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):Math.max(1.3,6.84*(1-.80*Math.sqrt(clamp(Math.hypot(bp[0],bp[2])/Math.max(1,Math.hypot(shot.pts.at(-1)[0],shot.pts.at(-1)[2])),0,1))));el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}}
+    const s=P(bp[0],gv(bp[0],bp[2]),bp[2]),p=P(...bp);if(p&&!(hole&&st=='down'&&(shot.holed||shot.wet))){if(TB)ballTop(H*.36,N);else{if(!shot.putt)el(s[0],s[1],Math.max(clamp(2.5-(p[3]-30)*.008,1.2,2.5),p[2]*(.18-.1*(shot.az||0))),Math.max(.6,p[2]*(.06-.03*(shot.az||0))),'#12302a88');const r=shot.putt?clamp(p[2]*.05,2.3,5.9+4.5*(shot.cz||0)):CB<20?clamp(p[2]*.06,2.6,7):Math.max(1.3,6.84*(1-.80*Math.sqrt(clamp(Math.hypot(bp[0],bp[2])/Math.max(1,Math.hypot(shot.pts.at(-1)[0],shot.pts.at(-1)[2])),0,1))));if(mem.lite||r<3.2){el(p[0],p[1]-r*.6,r,r,'#cfc6b2');el(p[0]+r*.14,p[1]-r*.74,r*.82,r*.82,'#fffdf6')}else{const run=Math.hypot(bp[0],bp[2]);dimDraw(p[0],p[1]-r*.6,r,shot.putt||bp[1]-gv(bp[0],bp[2])<.05?run*7:run*.9)}}}
     if(st=='fly'&&ft>.15&&(!mem.lite||!(tickN=(tickN+1)%5)))$('big').innerHTML=shot.putt?Math.round(Math.hypot(bp[0],bp[2])/FT)+'<small> ft</small>':Math.round(Math.hypot(bp[0],bp[2])/YD)+'<small> yd</small>'}
   if(st=='fly'&&spd>1.15){X.globalAlpha=clamp((spd-1)/2,0,1)*.8;X.fillStyle='#fff8ea';X.shadowColor='#0d2a24aa';X.shadowBlur=8;for(const o of[-15,3]){X.beginPath();X.moveTo(W/2+o,H*.86-11);X.lineTo(W/2+o+15,H*.86);X.lineTo(W/2+o,H*.86+11);X.fill()}X.shadowBlur=0;X.globalAlpha=1}
   if(FEEL.f>0){FEEL.f-=dt;ft=1e-4}if(FEEL.i>0){FEEL.i-=dt;X.globalAlpha=clamp(FEEL.i/.2,0,1)*FEEL.a;X.fillStyle=FEEL.c;X.fillRect(0,-10,W,H+20);X.globalAlpha=1}if(trans>0){trans-=dt*2.6;X.globalAlpha=clamp(trans,0,1);X.fillStyle='#12352f';X.fillRect(0,-10,W,H+20);X.globalAlpha=1}
