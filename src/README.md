@@ -1,0 +1,23 @@
+# Flush source and build kit
+
+The game files in the repo root (Flush.html and the hashed js/css) are build output. This folder is what builds them.
+
+## Layout (restore to /home/claude, same names)
+- w/integrate.py   reads v46.html and applies count-checked string edits, inserting the .js modules, writes w/index.html
+- w/*.js, newcl_128.json   modules and data the build inserts
+- clubs/heads.js, logo/*.svg, snd/clips.json   assets the build reads
+- v46.html   the build base. Never delete it.
+- v110_claude.html   source of the "Flush has moved" banner for the Claude copy. Never delete it.
+- w/split.py, w/make_claude.py, w/deploy.sh   split the build into hashed files, make the Claude copy, push to GitHub
+- w/shot.py and the other .py files   headless-Chrome regression tests (pt, er, tee2, putb, cmp_l, vis9, fl, vw2, vw3, fl_lab, lab_chk)
+
+## Build
+    cd /home/claude/w && python3 integrate.py        # writes index.html
+    ./deploy.sh "message"                            # split, commit, push
+
+New edits go at the END of integrate.py, just before the line that writes index.html.
+
+## Rules for the game
+- Full graphics get no compromises for older phones; any trimming goes into Light mode only.
+- Test across all nine holes and modes before publishing; friends play it.
+- Run the regression suite once per batch before publishing.
