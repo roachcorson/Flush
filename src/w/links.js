@@ -55,8 +55,8 @@ function rdS(x,z){const R=K.rd;let m=99;for(let i=1;i<R.length;i++){const A=R[i-
 // the things that stand on the ground: marker posts for blind shots, white stakes every 20 m along the out of bounds,
 // railway sheds, marker stones, and hills far across the water. All are pictures only: a ball flies through them.
 function lkSpr(k,d){const Y=YD,T=k.tr,on=(x,z,h,s)=>T.push({x,z,y:HK(x,z),h,s,f:1});
-  for(const p of d.post||[])on(p[0]*Y,p[1]*Y,4,9);
-  for(const P of k.obl||[]){for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let s=0;s<l;s+=20){const t=s/l;on(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,1.15,10)}}on(P[P.length-1][0],P[P.length-1][1],1.15,10)}
+  for(const p of d.post||[])on(p[0]*Y,p[1]*Y,5.5,9);
+  for(const P of k.obl||[]){for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let s=0;s<l;s+=20){const t=s/l;on(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,1.5,10)}}on(P[P.length-1][0],P[P.length-1][1],1.5,10)}
   for(const p of d.shed||[])on(p[0]*Y,p[1]*Y,6.5,11);
   for(const p of d.stone||[])on(p[0]*Y,p[1]*Y,p[2]||1.6,12);
   for(const p of d.mtn||[])T.push({x:p[0]*Y,z:p[1]*Y,y:0,h:p[2]||380,s:13,f:1})}

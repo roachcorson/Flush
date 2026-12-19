@@ -97,3 +97,19 @@ All switched on only by a hole's own data:
 - Keep the look subtle and uncluttered.
 - Full graphics targets newer phones with no compromises. Light graphics must run smoothly on older phones.
 - Never ask for or handle passwords or the Supabase secret or service keys.
+
+## Status of steps 2 to 5 (Dec 19 2026)
+- Step 2, Scottish course: built from `links/sc1..9.json` (par 36, 3,445 yd). Working name "Scottish Links" (tab "Scottish") until the user names it:
+  change `n` and `s` for `sc` in `w/courses.js`. Holes: Valley of Sin 362, Road Hole 441 (sheds, road, OB), Postage Stamp 126, Hogan's Alley 559 (OB left),
+  Alps 382 (blind, post, Sahara), Lighthouse 441, High In 168, Spectacles 511 (post), Burn 455 (burn twice, OB, clubhouse). Pots sized .3 to .6, depth 3.
+- Step 3: its weekly challenge (same pins and wind for everyone; light links wind seeded by week, hole and stroke) and leaderboard tab
+  (board wsc<week>). If the Supabase table refuses new board names, cards stay on the phone and the board says so; then allow board values
+  like wsc2972 and wir2972 in the table's policy. Published after sea_same, sea_px, co_flow, co_play and the 11 scripts
+  (er, tee2, cmp_l and fl now pick Seaside in the new course picker).
+- Steps 4 and 5, Irish course: `links/ir1..9.json` (par 36, 3,439 yd), working name "Irish Links"; weekly board wir<week>.
+  Holes: Dunes 400, Klondyke 488 (blind, post), Dell 148 (marker stone), Cliff Edge 421, Mountain View 428 (blind, far hills), Calamity 212,
+  White Rocks 401 (wr), Headland 521 (lighthouse), Clubhouse 420.
+- Bot rounds (co_play.py, no wind): Scottish perfect 32; Irish perfect 34, human-ish 40 to 48. Light mesh 16k to 56k verts a hole.
+- Known: marker posts and OB stakes are small at phone size from the tee; the auto lay-up aim can pick a spot just short of water on
+  links fairways that run out a lot; the road reads faintly from 30 yd.
+
