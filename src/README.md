@@ -15,6 +15,9 @@ The game files in the repo root (Flush.html and the hashed js/css) are build out
 - v110_claude.html   source of the "Flush has moved" banner for the Claude copy. Never delete it.
 - w/split.py, w/make_claude.py, w/deploy.sh   split the build into hashed files, make the Claude copy, push to GitHub
 - w/shot.py and the other .py files   headless-Chrome regression tests (pt, er, tee2, putb, cmp_l, vis9, fl, vw2, vw3, fl_lab, lab_chk)
+- w/links.js   the links ground (see LINKS.md); w/bot.js holds the links test holes for the test copy
+- w/rig.py, w/sea_same.py, w/sea_px.py   Seaside, bi must not change: physics fingerprint and ground pictures, checked against sea_ref.txt and px_ref.txt
+- w/lk_*.py   links checks: roll table, pot bunkers, fescue and gusts, wind, pictures, mesh size
 
 ## Build
     cd /home/claude/w && python3 integrate.py        # writes index.html
@@ -26,3 +29,4 @@ New edits go at the END of integrate.py, just before the line that writes index.
 - Full graphics get no compromises for older phones; any trimming goes into Light mode only.
 - Test across all nine holes and modes before publishing; friends play it.
 - Run the regression suite once per batch before publishing.
+- Anything that touches the course engine: run w/sea_same.py and w/sea_px.py first; Seaside, bi must stay bit for bit the same.

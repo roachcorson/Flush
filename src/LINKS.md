@@ -42,6 +42,36 @@ Each course gets its own weekly 9-hole challenge and leaderboard alongside Seasi
 3. Leaderboard and weekly challenge for the Scottish course, then the full regression suite and one publish.
 4. Repeat for the Irish course.
 
+## Step 1 status: links ground built and published on its own (Dec 19 2026), since it changes the ground shader. No links hole is in the game yet
+Everything lives in `w/links.js`, plus small switches in `engine.js`, `play.js`, `prep.js` and patches at the end of `integrate.py`.
+A hole drawn with `lk:1` plays as links. Seaside, bi is untouched: `w/sea_same.py` (about 11,800 shots, ground, lies, aim)
+and `w/sea_px.py` (54 ground pictures, Full and Light, swing and aerial) match `sea_ref.txt` and `px_ref.txt` bit for bit.
+- Turf (`LKT` in links.js): everything runs out about 2.2 to 2.5 times as far as at Seaside, bi on flat fairway. Driver rolls 45 yd (19 at Seaside),
+  7-iron 20 (8), knockdown 7-iron 24 (10), low 50° chip 27 (11). Greens take full shots firmly (7-iron releases 12 yd, 8 at Seaside) but putt at the usual pace.
+- Fescue (`fescue` lie): starts 3 to 6 yd past the first cut with a wandering edge, after a thin strip of links rough (−10 to 15%).
+  Base −28 to 38%, plus a snag by club (`SNAG`): wedge −35%, 7-iron −47%, driver −77%, so the best way out is about 90 yd with a 9 or 7-iron.
+  Balls landing in it stop dead. The walking path stays clear. The game picks the club that gets furthest and aims no further than that.
+- Pot bunkers (outline 3 in the hole data): drawn 2.16 times life size (`PSZ`) so they sit right next to the game's big ball and club
+  (the user found 5 m pots far too small, then asked for 1.8 times life size plus 20%), so about 10 m across at size .85, and dug
+  3 m deep (the depth in the hole data: use 3 for every pot unless a hole needs something special; the user chose 3 m after 3.6 m
+  shut out about half the balls). Sheer stacked-turf face toward the green, steep sides, a sand slope at the back, floor running down
+  to the face. Lie −18 to 23%. Low shots stop at the face (never pass through: `lk_pot.py`). Of about 300 balls finishing in the test
+  fairway pot (`lk_pot2.py`), 42% are shut out forward, 6% need the Mcflopper and 52% get out with a wedge; greenside 38 / 15 / 47%.
+  By floor area (`lk_potarea.py`) 30% of a pot shuts you out: balls tend to run down to the face, so more of them finish there. The game hands you the 58°, or the Mcflopper when only that clears. Drawn from a table of pots (uniform PT: position, depth and the tilt of the ground round it) so the sand line is level;
+  the mesh is finer round pots (0.25 m Full, 0.5 m Light). Holes with many pots get a bigger mesh: run `lk_perf.py` on each new hole.
+- Wind: Light 16 to 25 km/h, Strong 27 to 38 km/h for the hole (Seaside: 7 to 16, 18 to 31). Each shot gets its own gust or lull,
+  about −25% to +30% and up to 14° off, fixed for that stroke (switching views cannot re-roll it). Off stays off. The user chose this.
+- No trees on links holes; fescue tufts instead (Full only, like Seaside's).
+- New wording, for the user to confirm: lie box "Pot" and "Fescue"; "Shot 2, from the fescue", "from a pot bunker"; "In the fescue", "In a pot bunker";
+  tips "Fescue. Long clubs snag in it: this one takes about X% off, a 58° wedge about Y%.",
+  "Pot bunker. A wedge clears the face from here. This lie takes about X% off.",
+  "Pot bunker, close to the face. Only a Mcflopper gets over it from here. This lie takes about X% off.",
+  "Pot bunker, right under the face. No club gets over it toward your aim from here, so play out sideways or backwards."
+- The test holes `flat` and `lab` live in `w/bot.js` (test copy only). `lk_show.py` takes pictures, `lk_roll.py` the roll table.
+- The ground shader changed (links only), so it was published on its own, before the Scottish course. Pot faces are drawn only inside a pot's
+  edge, unless the ground there is steep (fixed a dark squiggle the user spotted just outside a pot's near rim).
+- Next: step 2, the Scottish course, hole by hole with screenshots (check back first).
+
 ## Working rules (from the user)
 - Design and wording decisions happen in chat first.
 - Check back before each step.
