@@ -72,6 +72,23 @@ and `w/sea_px.py` (54 ground pictures, Full and Light, swing and aerial) match `
   edge, unless the ground there is steep (fixed a dark squiggle the user spotted just outside a pot's near rim).
 - Next: step 2, the Scottish course, hole by hole with screenshots (check back first).
 
+## Steps 2 to 5 (done in one go at the user's request, Dec 19 2026)
+### Course features (published on their own, since they touch the ground shader and the sprite sheet)
+All switched on only by a hole's own data:
+- `post: [[x,z]]` marker posts for blind shots; `stone: [[x,z,h]]` a white marker stone; `shed: [[x,z]]` railway sheds; `mtn: [[x,z,h]]` far hills.
+- `ob: [[[x,z],...]]` out-of-bounds lines (OB on the left walking from the first point to the last), white stakes every 20 m, a white dashed
+  line on the map; a ball that stops OB is a one-shot penalty and a drop back on the line of flight.
+- `road: [[x,z,halfwidth_m]]` a road that plays as its own firm, fast lie ("On the road") and is drawn as paving.
+- `burn: [polygon]` narrow water with low, steep, grassy banks and no beach. `wr: 1` chalk-white cliffs and rocks.
+- The links pictures are painted on the sprite sheet only while a links course is played, so Seaside, bi's mipmaps are untouched.
+- Three courses: `w/courses.js` (COURSES, setCourse, records, the links weekly wind, the course picker) and `w/links_courses.js`,
+  written by `w/mkcourses.py` from `/home/claude/links/sc1..9.json` and `ir1..9.json` (restore src/links there; `--only sc` or `--only none`).
+  Seaside, bi keeps its save keys (co, cn, cb, cr, wk) and board (w<week>); links courses use co_sc/co_ir, rec.sc/rec.ir, wk_sc/wk_ir and
+  boards wsc<week>/wir<week>. The links weekly round has a light wind that is the same for everyone (seeded by week, hole and stroke).
+- `w/sea_px.py` now reseeds Math.random when the 3D view starts (the rough's noise texture is random, so load time changed it); px_ref.txt was
+  regenerated that way from the pre-links build. `w/co_flow.py` checks the three-course flow, `w/co_play.py` plays a whole course with bots.
+- `links/holetest.py` tests one hole file on the rig (hole 10).
+
 ## Working rules (from the user)
 - Design and wording decisions happen in chat first.
 - Check back before each step.

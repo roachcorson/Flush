@@ -4,7 +4,7 @@
 function onLinks(){return!!(hole&&hole.co&&K&&K.lk)}
 // --- the turf. Per surface: [roll drag m/s², pace kept through a bounce, bounce height]
 // Seaside, bi for comparison: fairway 3.2 / 1.08 / .27, first cut 4.8 / .85 / .22, rough 7 / .55 / .16, green 3 / 1 / .24
-const LKT={tee:[2.8,1.30,.34],fairway:[2.8,1.30,.34],first:[3.8,1.08,.28],fringe:[1.3,1.24,.32],green:[2.1,1.08,.30],rough:[6,.6,.18],fescue:[30,.28,.07],sand:[22,.12,.03]};
+const LKT={tee:[2.8,1.30,.34],fairway:[2.8,1.30,.34],first:[3.8,1.08,.28],fringe:[1.3,1.24,.32],green:[2.1,1.08,.30],rough:[6,.6,.18],fescue:[30,.28,.07],sand:[22,.12,.03],road:[1.1,1.34,.46]};
 // links greens take a full shot firmly but putt at the usual pace
 function lkDrag(k,V,s){if(k=='green')return V>1.6&&!s.putt?(s.ch?1.45:LKT.green[0]):.6;return(LKT[k]||LKT.fairway)[0]}
 function lkB(k,i){return(LKT[k]||LKT.fairway)[i]}
@@ -41,3 +41,22 @@ function potU(){const a=new Float32Array(192);for(let i=0;i<24;i++)a.set([1e5,1e
     // least squares plane h = h0 + gx*x + gz*z through the ring
     let sx=0,sz=0,sh=0,xx=0,zz=0,xz=0,xh=0,zh=0;for(const[x,z,h]of P){sx+=x;sz+=z;sh+=h;xx+=x*x;zz+=z*z;xz+=x*z;xh+=x*h;zh+=z*h}const N=P.length,mx=sx/N,mz=sz/N,mh=sh/N,cxx=xx/N-mx*mx,czz=zz/N-mz*mz,cxz=xz/N-mx*mz,cxh=xh/N-mx*mh,czh=zh/N-mz*mh,dt=cxx*czz-cxz*cxz||1,gx=(cxh*czz-czh*cxz)/dt,gz=(czh*cxx-cxh*cxz)/dt,h0=mh-gx*mx-gz*mz;
     a.set([b.at[0],b.at[1],h0,b.d,gx,gz,0,0],n*8);n++}return a}
+// ================= Links course features: marker posts, out of bounds, the road, sheds, burns, marker stones, far hills =================
+// Each comes from the hole's own drawing (post, ob, road, shed, burn, stone, mtn); Seaside, bi has none of them.
+// Out of bounds: each line is walked from its first point to its last, with OB on the left. It is kept as a wide strip
+// to the left of the line, so "is this ball out" is a plain inside-the-outline test.
+function lkPre(k,d){const Y=YD;k.obl=(d.ob||[]).map(L=>L.map(p=>[p[0]*Y,p[1]*Y]));
+  k.obq=k.obl.length?k.obl.map(P=>{const n=P.length,N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],ex=b[0]-a[0],ez=b[1]-a[1],l=Math.hypot(ex,ez)||1;return[-ez/l,ex/l]});
+    return P.concat(P.slice().reverse().map((p,j)=>{const m=N[n-1-j];return[p[0]+m[0]*300,p[1]+m[1]*300]}))}):null;
+  k.rd=d.road&&d.road.length>1?d.road.map(p=>[p[0]*Y,p[1]*Y,p[2]||3]):null}
+function obIn(x,z){if(!K.obq)return false;for(const q of K.obq)if(sdPoly(q,x,z)<0)return true;return false}
+// the road: distance to its edge in metres, negative on it
+function rdS(x,z){const R=K.rd;let m=99;for(let i=1;i<R.length;i++){const A=R[i-1],B=R[i],ex=B[0]-A[0],ez=B[1]-A[1],u=clamp(((x-A[0])*ex+(z-A[1])*ez)/(ex*ex+ez*ez||1),0,1);m=Math.min(m,Math.hypot(x-A[0]-ex*u,z-A[1]-ez*u)-(A[2]+(B[2]-A[2])*u))}return m}
+// the things that stand on the ground: marker posts for blind shots, white stakes every 20 m along the out of bounds,
+// railway sheds, marker stones, and hills far across the water. All are pictures only: a ball flies through them.
+function lkSpr(k,d){const Y=YD,T=k.tr,on=(x,z,h,s)=>T.push({x,z,y:HK(x,z),h,s,f:1});
+  for(const p of d.post||[])on(p[0]*Y,p[1]*Y,4,9);
+  for(const P of k.obl||[]){for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let s=0;s<l;s+=20){const t=s/l;on(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,1.15,10)}}on(P[P.length-1][0],P[P.length-1][1],1.15,10)}
+  for(const p of d.shed||[])on(p[0]*Y,p[1]*Y,6.5,11);
+  for(const p of d.stone||[])on(p[0]*Y,p[1]*Y,p[2]||1.6,12);
+  for(const p of d.mtn||[])T.push({x:p[0]*Y,z:p[1]*Y,y:0,h:p[2]||380,s:13,f:1})}

@@ -6,6 +6,27 @@ function sheet(){SPR.length=0;const c=mk(1024,1024),g=c.getContext('2d'),add=(im
   {const l=mk(120,300),q=l.getContext('2d');let m=q.createLinearGradient(34,0,86,0);m.addColorStop(0,'#b9aca0');m.addColorStop(.55,'#fff6e6');m.addColorStop(1,'#ffe2b4');const w=y=>15+(y-70)/230*13;const band=(a,b,f)=>{q.beginPath();q.moveTo(60-w(a),a);q.lineTo(60+w(a),a);q.lineTo(60+w(b),b);q.lineTo(60-w(b),b);q.fillStyle=f;q.fill()};band(70,296,m);m=q.createLinearGradient(34,0,86,0);m.addColorStop(0,'#8c2415');m.addColorStop(.6,'#e0432a');m.addColorStop(1,'#ff7a52');band(104,146,m);band(196,238,m);
     q.fillStyle='#2b3432';q.fillRect(38,62,44,9);q.fillRect(46,36,28,27);q.fillStyle='#ffe7a0';q.fillRect(49,40,22,20);q.fillStyle='#fffbe6';q.fillRect(55,42,10,16);q.fillStyle='#8c2415';q.beginPath();q.moveTo(42,37);q.quadraticCurveTo(60,8,78,37);q.fill();q.fillStyle='#2b3432';q.fillRect(58.500,6,3,12);for(let x=38;x<83;x+=6)q.fillRect(x,54,1.500,10);q.fillRect(37,53,46,1.500);q.fillStyle='#5f4a3c';q.fillRect(54,268,12,28);for(const y of[120,168,214]){q.fillStyle='#4b5a5c';q.fillRect(57,y,7,11)}add(l,708,320,120,300,.4)}
   add(house,4,640,300,150,2);
+  // links pictures. They are only painted on the sheet while a links course is being played, so Seaside, bi's trees, house and
+  // lighthouse sample exactly the same texels (mipmaps included) as before; their places on the sheet are kept either way.
+  const addL=(im,x,y,w,h,r)=>{if(typeof CO!='undefined'&&CO!='sea'||window.__lkSheet)g.drawImage(im,x,y,w,h);SPR.push([(x+.5)/1024,(y+.5)/1024,(w-1)/1024,(h-1)/1024,r])};
+  // 9: a marker post for blind shots, 10: a white out-of-bounds stake, 11: a long railway shed,
+  // 12: a marker stone, 13: hills far across the water
+  {const c=mk(16,160),q=c.getContext('2d'),m=q.createLinearGradient(4,0,12,0);m.addColorStop(0,'#cdc6b9');m.addColorStop(.45,'#fffdf6');m.addColorStop(1,'#e2dbcd');q.fillStyle=m;q.fillRect(4,6,8,154);
+    q.fillStyle='#e8331a';q.fillRect(4,26,8,22);q.fillStyle='#1d2522';q.fillRect(4,6,8,20);q.fillStyle='#00000026';q.fillRect(10,6,2,154);addL(c,880,352,16,160,.1)}
+  {const c=mk(12,60),q=c.getContext('2d');q.fillStyle='#fffdf6';q.fillRect(3,3,6,57);q.fillStyle='#d9d1c3';q.fillRect(7,3,2,57);q.fillStyle='#bfb6a6';q.fillRect(3,3,6,2);addL(c,944,352,12,60,.2)}
+  {const c=mk(300,122),q=c.getContext('2d');q.fillStyle='#262d2a';q.beginPath();q.moveTo(2,44);q.lineTo(22,16);q.lineTo(278,16);q.lineTo(298,44);q.fill();
+    q.fillStyle='#3b4541';q.fillRect(22,16,256,4);for(let x=26;x<278;x+=9){q.fillStyle='#ffffff10';q.fillRect(x,20,2,22)}
+    let m=q.createLinearGradient(0,44,0,121);m.addColorStop(0,'#2b4433');m.addColorStop(1,'#233a2b');q.fillStyle=m;q.fillRect(6,44,288,77);
+    for(let x=8;x<292;x+=6){q.fillStyle=x%12?'#ffffff0d':'#00000022';q.fillRect(x,44,1.5,77)}q.fillStyle='#00000040';q.fillRect(6,44,288,5);
+    for(const x of[30,92,168,232]){q.fillStyle='#17221c';q.fillRect(x,64,26,20);q.fillStyle='#9aa89c';q.fillRect(x+12,64,2,20);q.fillRect(x,73,26,2)}
+    for(const x of[126,262]){q.fillStyle='#1a2a20';q.fillRect(x,70,22,51);q.fillStyle='#ffffff14';q.fillRect(x+10,70,2,51)}
+    q.fillStyle='#00000030';q.fillRect(6,116,288,5);addL(c,352,656,300,122,2.46)}
+  {const c=mk(120,80),q=c.getContext('2d'),m=q.createRadialGradient(46,30,6,60,48,62);m.addColorStop(0,'#fbf8ef');m.addColorStop(.6,'#ddd8cc');m.addColorStop(1,'#a9a397');q.fillStyle=m;
+    q.beginPath();q.moveTo(8,78);q.bezierCurveTo(4,40,30,8,62,8);q.bezierCurveTo(96,8,116,44,112,78);q.fill();q.strokeStyle='#8f897c88';q.lineWidth=1.4;q.beginPath();q.moveTo(40,30);q.lineTo(52,46);q.lineTo(48,62);q.moveTo(78,24);q.lineTo(86,40);q.stroke();
+    q.fillStyle='#4e5a3a66';q.fillRect(6,72,108,8);addL(c,880,560,120,80,1.5)}
+  {const c=mk(1000,180),q=c.getContext('2d'),ridge=(b,a,f,p)=>{const y=x=>b-a*(.55*Math.exp(-(((x-p[0])/p[1])**2))+.75*Math.exp(-(((x-p[2])/p[3])**2))+.45*Math.exp(-(((x-p[4])/p[5])**2)))-a*.08*Math.sin(x*.031+b)-a*.05*Math.sin(x*.083);q.fillStyle=f;q.beginPath();q.moveTo(0,180);for(let x=0;x<=1000;x+=4)q.lineTo(x,y(x));q.lineTo(1000,180);q.fill()};
+    ridge(150,120,'#a7b3bd',[240,150,560,120,830,140]);ridge(165,92,'#8a9aa6',[120,110,430,150,700,110]);ridge(176,52,'#76878f',[330,170,620,200,900,150]);
+    const m=q.createLinearGradient(0,60,0,180);m.addColorStop(0,'#ffffff00');m.addColorStop(1,'#d8cfc0aa');q.globalCompositeOperation='source-atop';q.fillStyle=m;q.fillRect(0,0,1000,180);addL(c,4,832,1000,180,5.56)}
   return c}
 const GLN=`uniform vec4 fr,cam,m;uniform vec3 v;`,GLV=`vec4 put(vec2 p,float y,vec2 o){vec2 a=p-fr.xy;float x=a.x*fr.z-a.y*fr.w,z=a.x*fr.w+a.y*fr.z,d=z-cam.y;y-=cam.w;y=mix(y,min(y,0.),smoothstep(-.25,-1.4,z));vq=vec2(x-cam.x,d);return vec4((x+o.x-cam.x)*1.9*v.y/v.x,.28*d-1.9*(cam.z-y-o.y),1.0004*d-1.6003,d);}`;
 function initC(){if(C3.c)return;const c=C3.c=mk(4,4),g=c.getContext('webgl2',{alpha:true,antialias:!mem.lite,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!g)return;
@@ -84,7 +105,7 @@ if(sw.x>0.){vec2 q=(vq-sh.xy)*sh.zw;float kq=dot(q,q);if(kq<1.)c=mix(c,vec3(.070
 if(map<.5)c=mix(c,vec3(.930,.745,.570),(1.-exp(-pow(max(dd-120.,0.)/900.,1.25)))*.75);
 c=band(c,1.,dd);o=vec4(clamp(c,0.,1.),1.);}
 #endif`,['p'],'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd');
-    C3.tree=prog(`in vec2 c;in vec4 a;in vec2 b;uniform vec4 R[10];uniform float nr;out vec2 uv;out vec2 vq;out float fd;out float hz;${GLN}${GLV}
+    C3.tree=prog(`in vec2 c;in vec4 a;in vec2 b;uniform vec4 R[16];uniform float nr;out vec2 uv;out vec2 vq;out float fd;out float hz;${GLN}${GLV}
 void main(){vec4 r=R[int(b.x)];float h=a.w;gl_Position=put(a.xz,a.y,vec2(c.x*h*b.y,(c.y-.012)*h));uv=vec2(r.x+(c.x+.5)*r.z,r.y+(1.-c.y)*r.w);fd=clamp((vq.y-nr)/(nr*.6),0.,1.);hz=m.w>0.?-1.:gl_Position.y/gl_Position.w-.28;}`,`precision mediump float;in vec2 uv;in vec2 vq;in float fd;in float hz;uniform sampler2D T;out vec4 o;uniform vec2 bnd;
 vec3 band(vec3 c,float al,float d){if(bnd.x<1.)return c;float t=((bnd.x-gl_FragCoord.y)/bnd.x-.36)/.64;if(t<0.)return c;float ha=t<.07?mix(.69,.345,t/.07):t<.3?mix(.345,.078,(t-.07)/.23):t<.6?mix(.078,0.,(t-.3)/.3):0.;c=mix(c,vec3(1.,.80,.49)*al,ha*smoothstep(60.,170.,d));if(t>.6){float k=(t-.6)/.4;c=mix(c,mix(vec3(1.,.81,.48),vec3(.06,.18,.165),k)*al,k*.25);}return c;}
 void main(){vec4 t=texture(T,uv);float h=(1.-exp(-pow(max(vq.y-60.,0.)/520.,1.15)))*.62;t.rgb=mix(t.rgb,vec3(.900,.690,.500)*t.a,h);if(hz>0.)t.rgb=mix(t.rgb,vec3(1.,.76,.50)*t.a,.69*exp(-hz*11.)*smoothstep(60.,170.,vq.y));if(hz>-.5)t.rgb=band(t.rgb,t.a,vq.y);o=t*fd;if(o.a<.02)discard;}`,['c','a','b'],'fr cam m v R nr T bnd');

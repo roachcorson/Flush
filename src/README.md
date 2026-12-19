@@ -17,9 +17,12 @@ The game files in the repo root (Flush.html and the hashed js/css) are build out
 - w/shot.py and the other .py files   headless-Chrome regression tests (pt, er, tee2, putb, cmp_l, vis9, fl, vw2, vw3, fl_lab, lab_chk)
 - w/links.js   the links ground (see LINKS.md); w/bot.js holds the links test holes for the test copy
 - w/rig.py, w/sea_same.py, w/sea_px.py   Seaside, bi must not change: physics fingerprint and ground pictures, checked against sea_ref.txt and px_ref.txt
+- w/courses.js, w/links_courses.js (made by w/mkcourses.py), links/ (hole JSON files, holetest.py)   the three courses; restore src/links to /home/claude/links
+- w/co_flow.py, w/co_play.py   course picker, rounds, weeklies and boards; bot rounds of a whole course
 - w/lk_*.py   links checks: roll table, pot bunkers, fescue and gusts, wind, pictures, mesh size
 
 ## Build
+    cd /home/claude/w && python3 mkcourses.py          # writes links_courses.js from /home/claude/links/*.json
     cd /home/claude/w && python3 integrate.py        # writes index.html
     ./deploy.sh "message"                            # split, commit, push
 

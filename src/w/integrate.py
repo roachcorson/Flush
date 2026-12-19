@@ -644,4 +644,65 @@ sub("if(V<.05&&Math.hypot(ax,az)<f||V<.012)break;","if(V<.05&&Math.hypot(ax,az)<
 # no cliff rock on the steep turf round a pot
 sub("rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));","rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;")
 sub("rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));","rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;")
+# ================= links course features (step 2): marker posts, out of bounds, the road, sheds, burns. Only holes that draw them use them
+# the sprite table now has room for the links pictures
+sub("g.uniform4fv(U.R,SPR.flatMap(r=>r.slice(0,4)).concat(Array(40).fill(0)).slice(0,40));","g.uniform4fv(U.R,SPR.flatMap(r=>r.slice(0,4)).concat(Array(64).fill(0)).slice(0,64));")
+# a ball that comes to rest out of bounds (past a line of white stakes) is out
+sub("  if(hole.pr&&!G3.ok)for(const p of pts)p[1]=Math.max(0,p[1]-gh(p[0],p[2]));","  if(lk&&K.obq&&!holed&&!wet&&!ob){const w=toW(x,z);if(obIn(w[0],w[1]))ob=true}\n  if(hole.pr&&!G3.ok)for(const p of pts)p[1]=Math.max(0,p[1]-gh(p[0],p[2]));")
+# burns: the ground texture's alpha also marks the banks of a burn (200 to 230; pots keep 40 to 190), so steep burn banks are
+# grass and earth rather than the sea cliffs' bare rock
+s=s.replace("float pa=k4.a*255.,pm=step(pa,215.)*(1.-ou),pf=clamp((pa-40.)/150.,0.,1.);","float pa=k4.a*255.,pm=step(pa,195.)*(1.-ou),pf=clamp((pa-40.)/150.,0.,1.),bn=step(196.,pa)*step(pa,235.)*(1.-ou);")
+assert s.count("bn=step(196.,pa)*step(pa,235.)*(1.-ou);")==2
+sub("rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;","rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));rk*=(1.-pm)*(1.-bn);")
+sub("rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;","rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));rk*=(1.-pm)*(1.-bn);")
+# ================= three courses (steps 2 to 5): Seaside, bi and the two links courses, each with its own round, records,
+# weekly challenge and leaderboard. Seaside, bi keeps its save keys and its board, so nothing changes for it
+sub("house:[-14,536]}];","house:[-14,536]}];\n"+rd('links_courses.js')+rd('courses.js'))
+sub("const YDS=NINE.map(h=>{const p=[[0,0],...h.rt,[h.g.x,h.g.z]];let d=0;for(let i=1;i<p.length;i++)d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.round(d)}),PAR=NINE.reduce((a,h)=>a+h.par,0);","const YDS=[];let PAR=0;yards();")
+sub("const COURSE='Seaside, bi',riseTo=","let COURSE='Seaside, bi';const riseTo=")
+sub("function newRound(){const r=mem.cn||0;mem.co={i:0,sc:[],st:[],pin:NINE.map((_,i)=>(r*3+i*5+i*i)%4),at:null};save()}","function newRound(){const r=recN()||0;mem[coKey()]={i:0,sc:[],st:[],pin:NINE.map((_,i)=>(r*3+i*5+i*i+cSeed())%4),at:null};save()}")
+sub("function enterCourse(){day=null;wkOn=false;initC();","function enterCourse(c){day=null;wkOn=false;if(c)setCourse(c);initC();")
+sub("if(!mem.co||mem.co.i>8||mem.co.end)newRound();goHole(mem.co.i)}","{const r=()=>mem[coKey()];if(!r()||r().i>8||r().end)newRound();goHole(r().i)}}")
+sub("else if(c.i>8){mem.cn=(mem.cn||0)+1;hole.best=!mem.cb||T<mem.cb;if(hole.best)mem.cb=T;mem.cr=(mem.cr||[]).concat([T]).slice(-20)}","else if(c.i>8){recAdd(T)}")
+sub("${mem.cb?`<br>Best round ${mem.cb} (${toPar(mem.cb-PAR)}), ${mem.cn} played`:''}","${recB()?`<br>Best round ${recB()} (${toPar(recB()-PAR)}), ${recN()} played`:''}")
+sub(":end?'':'Nine holes by the sea. Fewest shots wins.'}",":end?'':COURSES[CO].blurb}")
+sub("const rd=()=>wkOn&&mem.wk?mem.wk.co:day?day.co:mem.co","const rd=()=>wkOn&&wkS()?wkS().co:day?day.co:mem[coKey()]")
+sub("function enterDay(){initC();if(!C3.ok)return enterCourse();","function enterDay(){setCourse('sea');initC();if(!C3.ok)return enterCourse('sea');")
+sub("function wkState(){const n=wkNum();if(!mem.wk||mem.wk.n!=n){mem.wk={n,co:null,best:0,bsc:null,r:0};save()}return mem.wk}","function wkState(){const n=wkNum(),k=wkKey();if(!mem[k]||mem[k].n!=n){mem[k]={n,co:null,best:0,bsc:null,r:0};save()}return mem[k]}")
+sub("pin:NINE.map((_,i)=>(w.n*7+i*5+i*i)%4)","pin:NINE.map((_,i)=>(w.n*7+i*5+i*i+cSeed())%4)")
+sub("function enterWeekly(){day=null;initC();","function enterWeekly(c){day=null;if(c)setCourse(c);initC();")
+sub("function wkDone(T,c){const w=mem.wk;","function wkDone(T,c){const w=wkS();")
+sub("function wkCard(c,done,T){const w=mem.wk,sc=$('sc9');","function wkCard(c,done,T){const w=wkS(),sc=$('sc9');")
+sub("Same pins for everyone, no wind. ${wkLeft(w.n)}.","${COURSES[CO].wk[0].toUpperCase()+COURSES[CO].wk.slice(1)}. ${wkLeft(w.n)}.")
+sub("const blow=()=>{if(day)return dayWind();","const blow=()=>{if(day)return dayWind();if(wkOn&&onLinks())return wkWind();")
+# the leaderboards: a tab for each course's weekly board, and the 10-ball challenge
+sub("let lbV={tab:'w',ten:0,from:null,rows:null,status:''};","let lbV={tab:'w',co:'sea',ten:0,from:null,rows:null,status:''};")
+sub("const boardOf=()=>lbV.tab=='w'?'w'+wkNum():'t'+lbV.ten;","const boardOf=()=>lbV.tab=='w'?wkBoard(lbV.co,wkNum()):'t'+lbV.ten;")
+sub("async function openLB(tab){shut();if(tab)lbV.tab=tab;","async function openLB(tab){shut();if(tab){lbV.tab=tab;if(tab=='w')lbV.co=COS().includes(CO)?CO:'sea'}")
+sub("const d=w?q.s-PAR:0;","const d=w?q.s-parOf(lbV.co):0;")
+sub('<nav><button data-a="lb-w" aria-pressed="${w}">${COURSE}</button><button data-a="lb-t" aria-pressed="${!w}">10-ball challenge</button></nav>',
+    '<nav class="cos">${COS().map(c=>`<button data-a="lb-c-${c}" aria-pressed="${w&&lbV.co==c}">${COURSES[c].s}</button>`).join(\'\')}<button data-a="lb-t" aria-pressed="${!w}">10-ball</button></nav>')
+sub("Nine holes, same pins for everyone, no wind. ${wkLeft(n)}.","${COURSES[lbV.co].n}: nine holes, ${COURSES[lbV.co].wk}. ${wkLeft(n)}.")
+sub("const d=v-NINE[k].par;","const d=v-COURSES[lbV.co].h[k].par;")
+sub("<tr><th>Hole</th>${NINE.map((_,k)=>`<th>${k+1}</th>`).join('')}<th>Out</th></tr><tr><td>Par</td>${NINE.map(h=>`<td>${h.par}</td>`).join('')}<td>${PAR}</td></tr><tr class=\"you\"><td>Score</td>${NINE.map((_,k)=>cell(+s[k],k)).join('')}<td><b>${q.s}</b></td></tr></table>",
+    "<tr><th>Hole</th>${COURSES[lbV.co].h.map((_,k)=>`<th>${k+1}</th>`).join('')}<th>Out</th></tr><tr><td>Par</td>${COURSES[lbV.co].h.map(h=>`<td>${h.par}</td>`).join('')}<td>${parOf(lbV.co)}</td></tr><tr class=\"you\"><td>Score</td>${COURSES[lbV.co].h.map((_,k)=>cell(+s[k],k)).join('')}<td><b>${q.s}</b></td></tr></table>")
+sub("`<h3>${w?'Weekly challenge · '+COURSE:","`<h3>${w?'Weekly challenge · '+COURSES[lbV.co].n:")
+sub("<span>${w?`${q.s} (${parTxt(q.s-PAR)})`:q.s+' pts'}</span>","<span>${w?`${q.s} (${parTxt(q.s-parOf(lbV.co))})`:q.s+' pts'}</span>")
+sub("const w=k=='w',q=w?mem.wk&&mem.wk.last:lastTen;","const w=k=='w',q=w?wkS()&&wkS().last:lastTen;")
+sub("const q=w?mem.wk.last:lastTen;","const q=w?wkS().last:lastTen;")
+sub("b:'w'+mem.wk.n,","b:wkBoard(CO,wkS().n),")
+sub("lbV.tab=w?'w':'t';","lbV.tab=w?'w':'t';if(w)lbV.co=CO;")
+sub("if(a=='lb'){lbV.tab='w';openLB();return 1}","if(a=='lb'){lbV.tab='w';lbV.co=CO;openLB();return 1}")
+sub("if(a=='lb-w'||a=='lb-t'){lbV.tab=a.slice(3);openLB();return 1}","if(a=='lb-t'){lbV.tab='t';openLB();return 1}if(a.startsWith('lb-c-')){lbV.tab='w';lbV.co=a.slice(5);openLB();return 1}\n  if(a.startsWith('cp-')){const[,m,c]=a.split('-');delete sc.dataset.lb;sc.hidden=true;if(hole)leaveHole();m=='w'?enterWeekly(c):enterCourse(c);return 1}")
+sub("if(lbV.tab=='w'){if(!(wkOn&&hole))enterWeekly()}","if(lbV.tab=='w'){if(!(wkOn&&hole&&CO==lbV.co)){if(hole)leaveHole();enterWeekly(lbV.co)}}")
+sub("const c=wkOn&&mem.wk&&mem.wk.co||mem.co;","const c=wkOn&&wkS()&&wkS().co||mem[coKey()];")
+# the menu: 9 holes and Weekly challenge first ask which course
+sub("if(b.dataset.g=='week'){if(hole)leaveHole();return enterWeekly()}","if(b.dataset.g=='week'||b.dataset.g=='nine')return pickCourse(b.dataset.g=='week'?'w':'n');")
+sub("#sc9 nav.sub button{min-height:32px;font-size:14px}","#sc9 nav.sub button{min-height:32px;font-size:14px}\n#sc9 nav.cos{flex-wrap:wrap}#sc9 nav.cos button{flex:1 1 22%;padding:0 6px}\n#sc9 .cps{display:flex;flex-direction:column;gap:8px;margin:0 12px 6px}#sc9 .cp{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:100%;min-height:58px;padding:8px 14px;text-align:left;border-radius:var(--r)}#sc9 .cp b{font:700 21px/1.05 Flush,sans-serif;font-stretch:74%}#sc9 .cp small{font-size:14px;font-stretch:88%;color:#15203fbf}")
+# white rocks: a hole drawn with wr:1 has chalk-white cliffs and rocks (the White Rocks at Portrush); every other hole is unchanged
+sub("uniform float map,sun,lk;","uniform float map,sun,lk,wr;")
+sub("'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd lk PT'","'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd lk PT wr'")
+sub("g.uniform1f(U.lk,K.lk?1:0);","g.uniform1f(U.lk,K.lk?1:0);g.uniform1f(U.wr,K.d.wr?1:0);")
+sub("vec3 ro=mix(vec3(.455,.335,.270),vec3(.870,.690,.520),clamp(ly,0.,1.));","vec3 ro=mix(vec3(.455,.335,.270),vec3(.870,.690,.520),clamp(ly,0.,1.));ro=mix(ro,vec3(.93,.92,.88)*(.9+.2*R1.r),wr);")
+sub("vec3 ro=mix(vec3(.455,.335,.270),vec3(.850,.675,.510),clamp(.5+.34*sin(ht*1.75+R1.g*2.6+hx*.028)+R1.r*.55,0.,1.));","vec3 ro=mix(vec3(.455,.335,.270),vec3(.850,.675,.510),clamp(.5+.34*sin(ht*1.75+R1.g*2.6+hx*.028)+R1.r*.55,0.,1.));ro=mix(ro,vec3(.93,.92,.88)*(.9+.2*R1.r),wr);")
 open('/home/claude/w/index.html','w').write(s);print('ok',len(s))

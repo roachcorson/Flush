@@ -16,7 +16,7 @@ window.__lk={
    bk:[[10,236,0,.85,3,3],[-14,268,0,.75,3,3],[-18,360,-80,.7,3,3],[6,352,0,.75,3,3]],
    m:[[-40,200,14,2.4],[44,290,12,2],[30,392,11,1.6]],sea:[],st:[],wd:[]}
  },
- go(name,lk,x,z,pin=0){const d={...this.holes[name],lk:lk?1:0};NINE[9]=d;const p=[[0,0],...d.rt,[d.g.x,d.g.z]];let y=0;for(let i=1;i<p.length;i++)y+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);YDS[9]=Math.round(y);
+ go(name,lk,x,z,pin=0){if(!window.__lkSheet){window.__lkSheet=1;if(C3.ok)sheetUp()}const d={...this.holes[name],lk:lk?1:0};NINE[9]=d;const p=[[0,0],...d.rt,[d.g.x,d.g.z]];let y=0;for(let i=1;i<p.length;i++)y+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);YDS[9]=Math.round(y);
   if(!mem.co)newRound();mem.co.pin[9]=pin;mem.co.i=9;mem.co.at=null;K=null;delete PREP[9];if(typeof C3!='undefined')C3.hole=null;initC();goHole(9);
   if(x!=null){hole.x=x*YD;hole.z=z*YD;hole.strokes=1}playC();return C3.err||C3.verts},
  at(x,z,tg){hole.x=x*YD;hole.z=z*YD;hole.strokes=1;hole.tgt=tg?{x:tg[0]*YD,z:tg[1]*YD}:null;setShotC(1);return[hole.lie,hole.pct]},
