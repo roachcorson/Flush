@@ -584,4 +584,64 @@ sub("g.setLineDash([6,5]);g.strokeRect(14,14,322,212);\n  if(label){","g.setLine
 sub("X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke()}for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}","X.lineTo(p[0]-h*.5,p[1]+h*.16);X.stroke()}if(hole.pr){X.fillStyle='#4e321e';X.fillRect(p[0]-w/2,p[1]-h,w,h);X.fillStyle='#2f1e12';X.fillRect(p[0]+w*.12,p[1]-h,w*.38,h);X.fillStyle='#7a5536';X.fillRect(p[0]-w/2,p[1]-h,w*.22,h)}else for(let k=0;k<5;k++){X.fillStyle=k&1?'#e8331a':'#fffaf0';X.fillRect(p[0]-w/2,p[1]-h*(k+1)/5,w,h/5+.5)}")
 sub("if(!gust)limp(p[0],p[1]-h,h,on,pn.k,now,pn.k||1);else blown(p[0],p[1]-h,h,on,pn.k,now,pn.k||1,wind[0]/gust);","{const fo=hole.pr?'L':on,lb=hole.pr?'':pn.k;if(!gust||hole.pr&&mem.lite)limp(p[0],p[1]-h,h,fo,lb,now,pn.k||1);else blown(p[0],p[1]-h,h,fo,lb,now,pn.k||1,wind[0]/gust)}if(hole.pr){X.fillStyle='#1f2626';X.beginPath();X.ellipse(p[0],p[1]-h,Math.max(1.3,w*.85),Math.max(1,w*.6),0,0,7);X.fill()}")
 sub("const h=Math.max(on?34:22,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*p[2]),w=Math.max(1.6,h*.022);","const h=Math.max(on?34:22,(CB>40?4-1.4*(shot&&shot.az||0):2.6)*p[2])*(hole.pr?.72:1),w=Math.max(1.6,h*(hole.pr?.028:.022));")
+# ================= links ground (step 1 of the links courses). Every change is switched on only for holes drawn with lk:1
+sub("// ---------- club picker\n",rd('links.js')+"// ---------- club picker\n")
+sub("const dig=(b,x,z,s)=>{","const dig=(b,x,z,s)=>{if(b.pot)return potDig(b,x,z,s);")
+# flight and roll: firm turf, and a ball that flies into a steep face stops at the face instead of passing through it
+sub("co=hole.co,pr=hole.pr||co,","co=hole.co,lk=!!(co&&K.lk),pr=hole.pr||co,")
+sub("let f=k=='green'?(V>1.6&&!s.putt?","let f=lk?lkDrag(k,V,s):k=='green'?(V>1.6&&!s.putt?")
+sub("const ox=x,oz=z;x+=v[0]*dt;","const ox=x,oz=z,oy=y;x+=v[0]*dt;")
+sub("const[nx,nz]=toW(x,z),k=surf(nx,nz);","let[nx,nz]=toW(x,z),k=surf(nx,nz);")
+sub("const gy=gh(x,z);if(!air)y=gy;","let gy=gh(x,z);if(!air)y=gy;")
+sub("if(air&&y<=gy){y=gy;let N=[0,1,0],vn=v[1];","if(air&&y<=gy){let fc=0;if(lk){const g0=gh(ox,oz);if(gy-g0>.15&&oy>g0){let a=0,b=1;for(let i=0;i<10;i++){const m=(a+b)/2;oy+(y-oy)*m<=gh(ox+(x-ox)*m,oz+(z-oz)*m)?b=m:a=m}x=ox+(x-ox)*b;z=oz+(z-oz)*b;[nx,nz]=toW(x,z);k=surf(nx,nz);gy=gh(x,z);fc=k=='sand'}}y=gy;let N=[0,1,0],vn=v[1];")
+sub("const ff=(hop?.75:s.ch?","const ff=(hop?lk?.8:.75:s.ch?")
+sub("*(k=='rough'?.55:k=='first'?.85:k=='sand'?.12:k=='green'?1:1.08);const up=-vn*(k=='sand'?.03:","*(lk?lkB(k,1):k=='rough'?.55:k=='first'?.85:k=='sand'?.12:k=='green'?1:1.08);const up=-vn*(lk?lkB(k,2):k=='sand'?.03:")
+sub("if(hop<4)ev.push([pts.length,k,-vn,Math.hypot(v[0],v[2])]);","if(hop<4)ev.push([pts.length,fc&&N[1]<.5?'face':k,-vn,Math.hypot(v[0],v[2])]);")
+# the lie: fescue grips the club, and its penalty depends on the club
+sub("const GRIP={rough:.6,first:.82,sand:.8,fringe:.95};","const GRIP={rough:.6,first:.82,sand:.8,fringe:.95,fescue:.45};")
+sub("if(hole.pct){const want=interp(TB[cc()],n,0,1)*(1-hole.pct),","if(hole.pct){const want=interp(TB[cc()],n,0,1)*(1-pctOf(cl)),")
+sub("FULL[k]*(1-hole.pct)>=d*1.03)||(l=='tee'?'dr':'w5');return}","FULL[k]*(1-pctOf(k))>=d*1.03)||(hole.fes?fesBest():l=='tee'?'dr':'w5');return}")
+sub("const p=hole.pct*100,sand=hole.lie=='sand'","const p=pctOf(cl)*100,sand=hole.lie=='sand'")
+sub("k=Math.max(-.45,(p-10)/10);let g='';","k=Math.min(1.6,Math.max(-.45,(p-10)/10));let g='';")
+sub("stroke=\"${['#8fc766','#5f9a44','#b9d77c'][((i%3)+3)%3]}\"","stroke=\"${(hole.lie=='fescue'?['#d8c47c','#a9a35a','#ecdca4']:['#8fc766','#5f9a44','#b9d77c'])[((i%3)+3)%3]}\"")
+sub("const name=hole.co&&sand&&!bkC(hole.x,hole.z)?'Beach':","const name=hole.co&&sand&&bkC(hole.x,hole.z)?.pot?'Pot':hole.co&&sand&&!bkC(hole.x,hole.z)?'Beach':")
+sub("hole.lie=='fringe'?'Fringe':'Rough';","hole.lie=='fringe'?'Fringe':hole.lie=='fescue'?'Fescue':'Rough';")
+sub("const lieTip=()=>{","const lieTip=()=>{if(hole.fes)return fesTip();")
+s=s.replace("const lieTip=()=>{if(hole.fes)return fesTip();const p=hole.pct?`This lie takes about ${Math.round(hole.pct*100)}% off.","const lieTip=()=>{if(hole.fes)return fesTip();const p=hole.pct?`This lie takes about ${Math.round(pctOf(cl)*100)}% off.",1)
+sub("const q='−'+Math.round(hole.pct*100)+'%'","const q='−'+Math.round(pctOf(cl)*100)+'%'")
+# fescue and the turf face of a pot bunker sound and look like rough
+sub("else if(k=='rough'||k=='first'){low(112,58","else if(k=='rough'||k=='first'||k=='fescue'||k=='face'){low(112,58")
+sub("DUST[k=='fringe'?'green':k]","DUST[k=='fringe'?'green':k=='fescue'||k=='face'?'rough':k]")
+sub("const mute=lie=='sand'?.3:lie=='rough'?.6:","const mute=lie=='sand'?.3:lie=='rough'||lie=='fescue'?.6:")
+sub("g=(sand?1:lie=='rough'?.62:","g=(sand?1:lie=='rough'||lie=='fescue'?.62:")
+sub("if(lie=='rough'){f=Math.min(f,5200);g*=.78}","if(lie=='rough'||lie=='fescue'){f=Math.min(f,5200);g*=.78}")
+# the wind on the links: stronger, with its own gust or lull for each shot (Off stays off)
+sub("v=k?(k==1?rand(2,4.5):rand(5,8.5)):0","v=k?(onLinks()?lkWind(k):k==1?rand(2,4.5):rand(5,8.5)):0")
+sub("$('kmh').textContent=Math.round(v*3.6)+' km/h';if(hole)windView()};","$('kmh').textContent=Math.round(v*3.6)+' km/h';if(onLinks()){hole.wb=[v,a,rand(0,999)];lkGust()}if(hole)windView()};")
+# the ground picture: golden fescue, and pot bunker faces built of stacked turf (links holes only)
+sub("uniform float map,sun;uniform vec4 fr,box,far,sh,cp,ps,cam;","uniform float map,sun,lk;uniform vec4 fr,box,far,sh,cp,ps,cam,PT[48];")
+sub("'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd'","'fr cam m v S F M N Q map sun box far sh sw cp ps pnw bnd lk PT'")
+sub("g.uniform1f(U.map,M?1:0);g.uniform2f(U.bnd,M?0:h,0);","g.uniform1f(U.map,M?1:0);g.uniform1f(U.lk,K.lk?1:0);if(K.lk)g.uniform4fv(U.PT,K.potU||(K.potU=potU()));g.uniform2f(U.bnd,M?0:h,0);")
+sub("c=mix(c,fe,k4.g*smoothstep(-.10,.20,G.b*1.3+n2*.55+n3*.35+C.b*.16-.03)*.78);",
+    "c=mix(c,fe,k4.g*smoothstep(-.10,.20,G.b*1.3+n2*.55+n3*.35+C.b*.16-.03)*.78);"
+    "if(lk>.5){vec3 fl=vec3(.66,.57,.31)+n2*vec3(.13,.10,.05)+E.g*.09+n1*.07;fl*=1.+rb*.45;fl=mix(fl,vec3(.42,.45,.23),.22+.22*G.g);c=mix(c,fl,k4.g*(.62+.32*smoothstep(-.3,.3,G.b*1.2+n2*.6+C.b*.3)));}")
+sub("st=mix(mix(.12,.40+.14*k4.g,ru),.05,on);","st=mix(mix(.12,.40+(lk>.5?.34:.14)*k4.g,ru),.05,on);")
+sub("c=mix(c,fe,k4.g*smoothstep(-.05,.22,A.b+A.r*.4+C.b*.16)*.72);",
+    "c=mix(c,fe,k4.g*smoothstep(-.05,.22,A.b+A.r*.4+C.b*.16)*.72);"
+    "if(lk>.5)c=mix(c,vec3(.64,.56,.31)*(1.+rb*.45)+A.r*.10,k4.g*(.62+.3*smoothstep(-.2,.3,A.b+C.b*.3)));")
+# pot bunkers on the links: the ground texture's alpha marks the ground round each pot (below 215) and says which way it faces
+# (40 at the back to 190 at the face). The turf runs right to the pot's edge, and the steep part of the face and sides is a wall of
+# stacked turf, worked out from the bunker's own outline so its edges stay smooth whatever the mesh
+POTS="vec3 fN=normalize(cross(dFdx(vec3(w.x,ht,w.y)),dFdy(vec3(w.x,ht,w.y))));float pa=k4.a*255.,pm=step(pa,215.)*(1.-ou),pf=clamp((pa-40.)/150.,0.,1.);vec4 pq=vec4(0.,0.,-99.,1.);if(pm>.5){float bd=1e9;vec2 pg=vec2(0.);for(int i=0;i<24;i++){vec2 e=w-PT[2*i].xy;float dd=dot(e,e);if(dd<bd){bd=dd;pq=PT[2*i];pg=PT[2*i+1].xy;}}pq.z+=dot(w-pq.xy,pg);sd*=smoothstep(pq.z-.03,pq.z-.15,ht);}\n"
+sub("c=mix(c,bs,be);\nc*=1.-.38*smoothstep(.45,.0,s.g)*(1.-sd);\nvec3 sa=vec3(.925,.835,.655)+n1*.06;","c=mix(c,bs,be);\n"+POTS+"c*=1.-.38*smoothstep(.45,.0,s.g)*(1.-sd);\nvec3 sa=vec3(.925,.835,.655)+n1*.06;")
+sub("c*=1.-.38*smoothstep(.45,.0,s.g)*(1.-sd);vec3 sa=vec3(.925,.835,.655)*(1.+C.g*.10)",POTS+"c*=1.-.38*smoothstep(.45,.0,s.g)*(1.-sd);vec3 sa=vec3(.925,.835,.655)*(1.+C.g*.10)")
+POTW="if(pm>.5){float fl=pq.z-pq.w*(.7+.3*pf),rp=2.-1.7*pf,wl=smoothstep(fl+.05,fl+.15,ht)*smoothstep(pq.z-.02,pq.z-.12,ht)*smoothstep(.2,.42,pf)*max(1.-smoothstep(.0,.08,s.g),1.-smoothstep(.55,.85,abs(fN.y)))*(1.-smoothstep(rp+1.,rp+2.,-s.g));if(wl>0.){float cr=ht*6.2+%s,sr=fract(cr),ci=floor(cr),aa=clamp(1.3-fwidth(cr)*1.8,0.,1.),h1=fract(sin(ci*12.9898+floor(w.x*1.7+w.y*1.3)*4.1)*43758.5453);vec3 sod=mix(vec3(.20,.16,.10)*(.8+.4*h1),vec3(.31,.38,.17)*(.85+.3*h1),smoothstep(.45,.85,sr));sod*=1.-.45*smoothstep(.14,.0,sr);sod=mix(vec3(.25,.25,.14),sod,aa);c=mix(c,sod,wl);sd*=1.-wl;}}\n"
+sub("smoothstep(3.,7.,ht)*.55);c=mix(c,ro,rk);\nfloat kk=mix(1.15,3.4,on*(1.-sd));","smoothstep(3.,7.,ht)*.55);c=mix(c,ro,rk);\n"+POTW%"n*.15"+"float kk=mix(1.15,3.4,on*(1.-sd));")
+# Light's slope texture is coarse, so the sand floor of a pot is lit flat there instead of borrowing the face's slope
+sub("smoothstep(1.9,.3,ht));c=mix(c,ro,rk);\nfloat kk=mix(1.15,3.4,on*(1.-sd));","smoothstep(1.9,.3,ht));c=mix(c,ro,rk);\n"+(POTW%"0.").replace("*(1.-smoothstep(rp+1.,rp+2.,-s.g));","*(1.-smoothstep(rp+1.,rp+2.,-s.g));gr*=max(wl,1.-sd);",1)+"float kk=mix(1.15,3.4,on*(1.-sd));")
+# a ball never comes to rest on the steep sand of a pot bunker: it runs down to the floor
+sub("if(V<.05&&Math.hypot(ax,az)<f||V<.012)break;","if(V<.05&&Math.hypot(ax,az)<f||V<.012&&!(lk&&k=='sand'&&Math.hypot(ax,az)>f))break;")
+# no cliff rock on the steep turf round a pot
+sub("rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));","rk=max(clamp(rk,0.,1.),step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;")
+sub("rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));","rk=max(rk,step(sea,-.05)*smoothstep(.3,.8,ht));rk*=1.-pm;")
 open('/home/claude/w/index.html','w').write(s);print('ok',len(s))
