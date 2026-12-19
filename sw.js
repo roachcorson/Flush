@@ -1,6 +1,6 @@
 // Flush offline helper. The page is checked online first, so updates arrive straight away; when there is no signal the
 // copy on the phone is used. The other files are named by their contents, so a saved copy is always the right one.
-const V='flush-3e2e4c205b',FILES=["Flush.html", "flush.36c47b1e37.css", "assets.46005b138c.js", "game.b23eb4c014.js"];
+const V='flush-d9ebd6d6b9',FILES=["Flush.html", "flush.36c47b1e37.css", "assets.46005b138c.js", "game.4f8ed7fb9c.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('flush-')&&k!=V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin)return;
